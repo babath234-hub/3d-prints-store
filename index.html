@@ -223,7 +223,7 @@ init();
 </script>
 
 <script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","fflate":"https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/index.mjs"}}
 </script>
 
 <script type="module">
@@ -266,7 +266,7 @@ window.open3DPreview=(file,name)=>{
   frame();
  },undefined,error=>{
   console.error("3MF preview failed:",error);
-  document.getElementById("modelViewerStatus").textContent="Sorry, this model could not be displayed. Please try again.";
+  document.getElementById("modelViewerStatus").textContent="Preview error: "+(error?.message||String(error)||"Unable to read this 3MF file.");
  });
 };
 window.close3DPreview=()=>{
