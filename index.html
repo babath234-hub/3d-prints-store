@@ -15,7 +15,7 @@
 <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b-4 border-yellow-200">
  <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
   <a href="#" class="flex items-center gap-2"><span class="text-3xl">🧸</span><span class="font-black text-xl sm:text-2xl">LayerCraft <span class="text-violet-600">3D</span><small class="block text-xs text-slate-500 -mt-1">Little things, printed with joy!</small></span></a>
-  <nav class="flex items-center gap-2"><a href="#shop" class="hidden sm:block font-extrabold px-3 py-2">Shop</a><button id="ordersBtn" class="btn bg-sky-100 text-sky-800">My orders</button><button id="adminBtn" class="btn bg-emerald-600 text-white hide">Admin</button><button id="accountBtn" class="btn bg-violet-600 text-white">Log in</button><button id="cartBtn" class="btn bg-yellow-300 text-slate-900">🛒 <span id="cartCount">0</span></button></nav>
+  <nav class="flex items-center gap-2"><a href="#shop" class="hidden sm:block font-extrabold px-3 py-2">Shop</a><a href="#custom-design" class="hidden md:block font-extrabold px-2 py-2">Custom designs</a><button id="customDesignBtn" class="btn bg-pink-100 text-pink-800">🎨 Custom</button><button id="ordersBtn" class="btn bg-sky-100 text-sky-800">My orders</button><button id="adminBtn" class="btn bg-emerald-600 text-white hide">Admin</button><button id="accountBtn" class="btn bg-violet-600 text-white">Log in</button><button id="cartBtn" class="btn bg-yellow-300 text-slate-900">🛒 <span id="cartCount">0</span></button></nav>
  </div>
 </header>
 <main class="max-w-6xl mx-auto px-4">
@@ -33,6 +33,7 @@
   <div id="filters" class="flex flex-wrap gap-2 mb-6"></div><div id="products" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
  </section>
  <section class="py-10"><div class="fun bg-violet-100 p-6 sm:p-8"><h2 class="text-2xl font-black">🎨 Choose your colour</h2><p class="font-bold text-slate-600 mt-2">Available colours: red, blue, black and white. Every item is printed in PLA filament.</p><div class="flex gap-3 mt-4"><span class="w-8 h-8 rounded-full bg-red-500 border-2 border-white"></span><span class="w-8 h-8 rounded-full bg-blue-500 border-2 border-white"></span><span class="w-8 h-8 rounded-full bg-black border-2 border-white"></span><span class="w-8 h-8 rounded-full bg-white border-2 border-slate-300"></span></div></div></section>
+ <section id="custom-design" class="py-8"><div class="fun bg-pink-100 p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4"><div><p class="font-black text-pink-700">MAKE IT YOURS</p><h2 class="text-3xl font-black">Have your own idea? 🎨</h2><p class="font-bold text-slate-600 mt-2">Tell us what you want made, and optionally attach a picture or 3D model.</p></div><button id="customDesignCta" class="btn bg-pink-600 text-white">Request a custom design</button></div></section>
  <footer class="py-8 text-center text-sm text-slate-500"><p class="font-black text-slate-700">LayerCraft 3D</p><p>Fun little prints, made locally. Ask a parent or guardian to help with ordering and delivery.</p></footer>
 </main>
 
@@ -44,7 +45,8 @@
 
 <div id="ordersPanel" class="hide fixed inset-0 z-50 modal items-center justify-center p-4"><div class="bg-white rounded-3xl p-6 w-full max-w-2xl max-h-[90vh] overflow-auto"><div class="flex justify-between"><h2 class="text-2xl font-black">My orders 📦</h2><button data-close="ordersPanel">✕</button></div><div id="ordersContent" class="mt-4"></div></div></div>
 
-<div id="adminPanel" class="hide fixed inset-0 z-50 modal items-center justify-center p-4"><div class="bg-white rounded-3xl p-6 w-full max-w-4xl max-h-[92vh] overflow-auto"><div class="flex justify-between"><h2 class="text-2xl font-black">Admin order desk 🔧</h2><button data-close="adminPanel">✕</button></div><div id="adminContent" class="mt-4"></div></div></div>
+<div id="adminPanel" class="hide fixed inset-0 z-50 modal items-center justify-center p-4"><div class="bg-white rounded-3xl p-6 w-full max-w-4xl max-h-[92vh] overflow-auto"><div class="flex justify-between"><h2 class="text-2xl font-black">Admin order desk 🔧</h2><button data-close="adminPanel">✕</button></div><div id="adminContent" class="mt-4"></div><h3 class="text-xl font-black mt-8 mb-3">🎨 Custom design requests</h3><div id="adminDesignContent"></div></div></div>
+<div id="customDesignPanel" class="hide fixed inset-0 z-50 modal items-center justify-center p-4"><div class="bg-white rounded-3xl p-6 w-full max-w-xl max-h-[92vh] overflow-auto"><div class="flex justify-between items-center"><h2 class="text-2xl font-black">Custom design request 🎨</h2><button data-close="customDesignPanel">✕</button></div><p class="text-sm text-slate-500 font-bold mt-2">Describe your idea. Pictures and 3D model files are optional. Your files are only visible to you and the store admin.</p><form id="customDesignForm" class="space-y-3 mt-5"><label class="block font-black">Design name<input id="designName" required maxlength="70" class="w-full border-2 rounded-xl p-3 mt-1" placeholder="e.g. A tiny dragon"></label><label class="block font-black">Describe what you want<input id="designDescription" required maxlength="1200" class="w-full border-2 rounded-xl p-3 mt-1" placeholder="Shape, size, moving parts, details..."></label><label class="block font-black">Preferred colour<select id="designColor" class="w-full border-2 rounded-xl p-3 mt-1"><option value="">No preference</option><option>Red</option><option>Blue</option><option>Black</option><option>White</option></select></label><label class="block font-black">Reference picture (optional)<input id="designImage" type="file" accept="image/png,image/jpeg,image/webp" class="w-full border-2 rounded-xl p-3 mt-1 font-normal"><span class="text-xs text-slate-500">JPG, PNG or WebP · up to 5 MB</span></label><label class="block font-black">3D model file (optional)<input id="designModel" type="file" accept=".stl,.3mf,model/stl,application/vnd.ms-package.3dmanufacturing-3dmodel+xml" class="w-full border-2 rounded-xl p-3 mt-1 font-normal"><span class="text-xs text-slate-500">STL or 3MF · up to 25 MB</span></label><button class="btn bg-violet-600 text-white w-full">Send custom request</button></form><p id="customDesignMsg" class="text-sm font-bold mt-3" aria-live="polite"></p></div></div>
 <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-slate-900 text-white rounded-xl px-5 py-3 font-bold hidden z-[70]"></div>
 
 <script>
@@ -95,11 +97,70 @@ $("checkoutForm").onsubmit=async e=>{e.preventDefault();if(!db||!user)return;con
 $("ordersBtn").onclick=async()=>{if(!user){openAuth();return}show("ordersPanel");await renderOrders()};$("adminBtn").onclick=openAdmin;
 async function renderOrders(){const r=await db.from("orders").select("*").eq("user_id",user.id).order("created_at",{ascending:false});if(r.error){$("ordersContent").textContent=r.error.message;return}if(!r.data.length){$("ordersContent").innerHTML='<p class="font-bold text-slate-500">No orders yet. Your next adventure starts in the shop!</p>';return}$("ordersContent").innerHTML=r.data.map(o=>'<div class="border-2 rounded-2xl p-4 mb-3"><div class="flex justify-between gap-2"><b>Order '+o.id.slice(0,8)+'</b><span class="font-black text-violet-700">'+o.status+'</span></div><p class="text-xs text-slate-500">'+new Date(o.created_at).toLocaleString()+'</p><p class="my-2">'+o.items.map(i=>i.qty+' × '+i.name+' ('+i.color+')').join(", ")+'</p><b>'+money(o.total)+'</b>'+(o.cancellation_status==="requested"?'<p class="text-amber-700 font-bold mt-2">Cancellation request waiting for review</p>':o.cancellation_status==="denied"?'<p class="text-rose-700 font-bold mt-2">Cancellation request declined</p>':o.cancellation_status==="approved"?'<p class="text-green-700 font-bold mt-2">Cancellation approved</p>':(["Delivered","Cancelled"].includes(o.status)?"":'<button class="btn bg-rose-100 text-rose-800 mt-3" onclick="requestCancel(\''+o.id+'\')">Request cancellation</button>'))+'</div>').join("")}
 async function requestCancel(id){const r=await db.from("orders").update({cancellation_status:"requested"}).eq("id",id);if(r.error){toast(r.error.message);return}toast("Cancellation request sent to the store admin.");renderOrders()}
-async function openAdmin(){if(!profile||profile.role!=="admin"){toast("Admin access only.");return}show("adminPanel");await renderAdmin()}
+async function openAdmin(){if(!profile||profile.role!=="admin"){toast("Admin access only.");return}show("adminPanel");await renderAdmin();await renderAdminDesigns()}
 async function renderAdmin(){const r=await db.from("orders").select("*").order("created_at",{ascending:false});if(r.error){$("adminContent").textContent=r.error.message;return}if(!r.data.length){$("adminContent").textContent="No orders have been placed yet.";return}$("adminContent").innerHTML=r.data.map(o=>'<div class="border-2 rounded-2xl p-4 mb-3"><div class="flex flex-wrap justify-between gap-2"><div><b>'+o.customer_username+'</b> · Apartment '+o.apartment_number+'<p class="text-xs text-slate-500">'+new Date(o.created_at).toLocaleString()+'</p></div><b>'+money(o.total)+'</b></div><p class="my-2">'+o.items.map(i=>i.qty+' × '+i.name+' · '+i.color).join("<br>")+'</p><div class="flex flex-wrap gap-2 items-center"><select id="status-'+o.id+'" class="border-2 rounded-lg p-2">'+["New","Accepted","Printing","Ready","Delivered","Cancelled"].map(s=>'<option '+(o.status===s?"selected":"")+'>'+s+'</option>').join("")+'</select><button class="btn bg-violet-600 text-white" onclick="updateStatus(\''+o.id+'\')">Save status</button>'+(o.cancellation_status==="requested"?'<button class="btn bg-green-100 text-green-800" onclick="decideCancel(\''+o.id+'\',true)">Approve cancellation</button><button class="btn bg-rose-100 text-rose-800" onclick="decideCancel(\''+o.id+'\',false)">Decline</button>':'')+'</div><p class="text-sm mt-2">Cancellation: '+o.cancellation_status+'</p></div>').join("")}
 async function updateStatus(id){const status=$("status-"+id).value;const r=await db.rpc("admin_update_order",{p_order_id:id,p_status:status,p_cancellation_status:null});if(r.error){toast(r.error.message);return}await db.from("order_status_history").insert({order_id:id,status,changed_by:user.id});toast("Order updated.");renderAdmin()}
 async function decideCancel(id,yes){const r=await db.rpc("admin_update_order",{p_order_id:id,p_status:yes?"Cancelled":null,p_cancellation_status:yes?"approved":"denied"});if(r.error){toast(r.error.message);return}toast(yes?"Cancellation approved.":"Cancellation declined.");renderAdmin()}
+
+async function renderAdminDesigns(){
+ const el=$("adminDesignContent");
+ const r=await db.from("custom_design_requests").select("*").order("created_at",{ascending:false});
+ if(r.error){el.textContent=r.error.message;return}
+ if(!r.data.length){el.innerHTML='<p class="text-slate-500 font-bold">No custom design requests yet.</p>';return}
+ el.innerHTML=r.data.map(d=>'<article class="border-2 rounded-2xl p-4 mb-3"><div class="flex flex-wrap justify-between gap-2"><b>'+safeText(d.design_name)+' · '+safeText(d.customer_username)+'</b><span class="font-black text-violet-700">'+safeText(d.status)+'</span></div><p class="text-sm text-slate-500">'+new Date(d.created_at).toLocaleString()+'</p><p class="my-2 whitespace-pre-wrap">'+safeText(d.description)+'</p><p class="text-sm font-bold">Preferred colour: '+safeText(d.preferred_color||"No preference")+'</p><div class="flex flex-wrap gap-2 mt-3">'+(d.image_path?'<button class="btn bg-sky-100" onclick="openDesignFile(\''+safeText(d.image_path)+'\')">View picture</button>':'')+(d.model_path?'<button class="btn bg-sky-100" onclick="openDesignFile(\''+safeText(d.model_path)+'\')">Open 3D model</button>':'')+'<select id="design-status-'+d.id+'" class="border-2 rounded-lg p-2">'+["Pending","Accepted","Declined","Printing","Ready"].map(x=>'<option '+(d.status===x?"selected":"")+'>'+x+'</option>').join("")+'</select><button class="btn bg-violet-600 text-white" onclick="updateDesignStatus(\''+d.id+'\')">Save status</button></div></article>').join("");
+}
+async function openDesignFile(path){
+ const r=await db.storage.from("custom-design-files").createSignedUrl(path,60);
+ if(r.error){toast(r.error.message);return}
+ window.open(r.data.signedUrl,"_blank","noopener");
+}
+async function updateDesignStatus(id){
+ const status=$("design-status-"+id).value;
+ const r=await db.from("custom_design_requests").update({status}).eq("id",id);
+ if(r.error){toast(r.error.message);return}
+ toast("Custom request updated.");renderAdminDesigns();
+}
+
 $("accountBtn").addEventListener("contextmenu",e=>{e.preventDefault();openAdmin()});
+
+$("customDesignBtn").onclick=()=>openCustomDesign();
+$("customDesignCta").onclick=()=>openCustomDesign();
+function openCustomDesign(){if(!user){openAuth();toast("Log in to request a custom design.");return}$("customDesignMsg").textContent="";$("customDesignForm").reset();show("customDesignPanel")}
+function safeText(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function uploadDesignFile(file,kind){
+ if(!file)return null;
+ const isImage=kind==="image";
+ const allowed=isImage?["image/jpeg","image/png","image/webp"]:[".stl",".3mf"];
+ const ext="."+file.name.split(".").pop().toLowerCase();
+ if(isImage&&!allowed.includes(file.type))throw new Error("Please choose a JPG, PNG or WebP picture.");
+ if(!isImage&&!allowed.includes(ext))throw new Error("The 3D model must be an STL or 3MF file.");
+ const limit=isImage?5*1024*1024:25*1024*1024;
+ if(file.size>limit)throw new Error(isImage?"Picture must be 5 MB or smaller.":"3D model must be 25 MB or smaller.");
+ const path=user.id+"/"+crypto.randomUUID()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+ const up=await db.storage.from("custom-design-files").upload(path,file,{upsert:false,contentType:file.type||"application/octet-stream"});
+ if(up.error)throw up.error;
+ return path;
+}
+$("customDesignForm").onsubmit=async e=>{
+ e.preventDefault();
+ if(!user||!db){$("customDesignMsg").textContent="Please log in first.";return}
+ const name=$("designName").value.trim(),description=$("designDescription").value.trim();
+ const imageFile=$("designImage").files[0],modelFile=$("designModel").files[0];
+ $("customDesignMsg").textContent="Uploading your request…";
+ try{
+  const imagePath=await uploadDesignFile(imageFile,"image");
+  const modelPath=await uploadDesignFile(modelFile,"model");
+  const result=await db.from("custom_design_requests").insert({
+   user_id:user.id,customer_username:profile?.username||$("username").value.trim().toLowerCase(),
+   design_name:name,description,preferred_color:$("designColor").value||null,
+   image_path:imagePath,model_path:modelPath
+  });
+  if(result.error)throw result.error;
+  $("customDesignMsg").textContent="Request sent! The admin will review your idea.";
+  $("customDesignForm").reset();
+ }catch(err){$("customDesignMsg").textContent=err.message||"Could not send request. Please try again."}
+};
+
 async function init(){renderFilters();renderProducts();saveCart();renderCart();if(db){await loadUser();db.auth.onAuthStateChange(()=>loadUser())}else{$("authMsg")?.textContent;console.warn("Add Supabase URL and anon key to enable accounts and orders.")}}
 init();
 </script>
