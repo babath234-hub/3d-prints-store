@@ -186,7 +186,10 @@ alter table public.custom_design_requests enable row level security;
 drop policy if exists "Customers create own custom requests" on public.custom_design_requests;
 create policy "Customers create own custom requests"
 on public.custom_design_requests for insert to authenticated
-with check (user_id = auth.uid());
+with check (
+  user_id = auth.uid()
+  and customer_username = (select username from public.profiles where id = auth.uid())
+);
 
 drop policy if exists "Customers and admin read custom requests" on public.custom_design_requests;
 create policy "Customers and admin read custom requests"
