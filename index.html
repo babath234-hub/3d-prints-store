@@ -10,7 +10,7 @@
 <script src="https://cdn.moyasar.com/mpf/1.14.0/moyasar.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-*{font-family:Nunito,system-ui,sans-serif}body{background:#fffaf1;color:#253047}.fun{border-radius:24px;box-shadow:0 7px 0 #e7dfd2}.btn{border-radius:14px;font-weight:900;padding:11px 17px}.modal{background:#0008;backdrop-filter:blur(4px)}.hide{display:none!important}
+*{font-family:Nunito,system-ui,sans-serif}body{background:#fffaf1;color:#253047}.fun{border-radius:24px;box-shadow:0 7px 0 #e7dfd2}.btn{border-radius:14px;font-weight:900;padding:11px 17px}.modal{background:#0008;backdrop-filter:blur(4px)}.hide{display:none!important}#modelViewer{width:100%;height:min(58vh,520px);display:block;background:linear-gradient(135deg,#f1eaff,#e7f6ff);border-radius:18px;touch-action:none}#modelPreviewPanel{z-index:80}
 </style>
 </head>
 <body>
@@ -50,7 +50,8 @@
 
 <div id="adminPanel" class="hide fixed inset-0 z-50 modal items-center justify-center p-4"><div class="bg-white rounded-3xl p-6 w-full max-w-4xl max-h-[92vh] overflow-auto"><div class="flex justify-between"><h2 class="text-2xl font-black">Admin order desk 🔧</h2><button data-close="adminPanel">✕</button></div><div id="adminContent" class="mt-4"></div><h3 class="text-xl font-black mt-8 mb-3">🎨 Custom design requests</h3><div id="adminDesignContent"></div></div></div>
 <div id="customDesignPanel" class="hide fixed inset-0 z-50 modal items-center justify-center p-4"><div class="bg-white rounded-3xl p-6 w-full max-w-xl max-h-[92vh] overflow-auto"><div class="flex justify-between items-center"><h2 class="text-2xl font-black">Custom design request 🎨</h2><button data-close="customDesignPanel">✕</button></div><p class="text-sm text-slate-500 font-bold mt-2">Describe your idea. Pictures and 3D model files are optional. Your files are only visible to you and the store admin.</p><form id="customDesignForm" class="space-y-3 mt-5"><label class="block font-black">Design name<input id="designName" required maxlength="70" class="w-full border-2 rounded-xl p-3 mt-1" placeholder="e.g. A tiny dragon"></label><label class="block font-black">Describe what you want<input id="designDescription" required maxlength="1200" class="w-full border-2 rounded-xl p-3 mt-1" placeholder="Shape, size, moving parts, details..."></label><label class="block font-black">Preferred colour<select id="designColor" class="w-full border-2 rounded-xl p-3 mt-1"><option value="">No preference</option><option>Red</option><option>Blue</option><option>Black</option><option>White</option></select></label><label class="block font-black">Reference picture (optional)<input id="designImage" type="file" accept="image/png,image/jpeg,image/webp" class="w-full border-2 rounded-xl p-3 mt-1 font-normal"><span class="text-xs text-slate-500">JPG, PNG or WebP · up to 5 MB</span></label><label class="block font-black">3D model file (optional)<input id="designModel" type="file" accept=".stl,.3mf,model/stl,application/vnd.ms-package.3dmanufacturing-3dmodel+xml" class="w-full border-2 rounded-xl p-3 mt-1 font-normal"><span class="text-xs text-slate-500">STL or 3MF · up to 25 MB</span></label><button class="btn bg-violet-600 text-white w-full">Send custom request</button></form><p id="customDesignMsg" class="text-sm font-bold mt-3" aria-live="polite"></p></div></div>
-<div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-slate-900 text-white rounded-xl px-5 py-3 font-bold hidden z-[70]"></div>
+<div id="modelPreviewPanel" class="hide fixed inset-0 modal items-center justify-center p-4"><div class="bg-white rounded-3xl p-5 w-full max-w-2xl max-h-[92vh] overflow-auto"><div class="flex justify-between items-center gap-3 mb-3"><div><h2 id="modelPreviewTitle" class="text-2xl font-black">3D model preview</h2><p class="text-sm text-slate-500 font-bold">Drag to rotate · Scroll or pinch to zoom</p></div><button class="btn bg-slate-100" onclick="close3DPreview()">✕</button></div><div id="modelViewerStatus" class="text-sm font-bold text-slate-500 mb-2" aria-live="polite">Loading model…</div><canvas id="modelViewer"></canvas><div class="flex justify-end mt-3"><button class="btn bg-violet-100 text-violet-800" onclick="reset3DPreview()">Reset view</button></div></div></div>
+<div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-slate-900 text-white rounded-xl px-5 py-3 font-bold hidden z-[90]"></div>
 
 <script>
 /* Add your Supabase project URL and anon/public key here after creating the project.
@@ -61,15 +62,15 @@ const dbReady = SUPABASE_URL.startsWith("https://") && !SUPABASE_PUBLISHABLE_KEY
 const db = dbReady ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
 
 const products = [
- {id:1,name:"Bendy Axolotl",category:"Animals",emoji:"🦎",desc:"A wiggly little friend with lots of personality.",price:12},
- {id:2,name:"Articulated Snake",category:"Animals",emoji:"🐍",desc:"A flexible snake that bends and wiggles.",price:10},
- {id:3,name:"Mini Fidget Spinner",category:"Fidgets",emoji:"🌀",desc:"A pocket-sized spinner for your fidget collection.",price:8},
- {id:4,name:"Clicky Fidget",category:"Fidgets",emoji:"🎛️",desc:"A satisfying little clicker to keep your hands busy.",price:9},
- {id:5,name:"Mini Turtle",category:"Animals",emoji:"🐢",desc:"A tiny turtle pal for your desk.",price:8},
- {id:6,name:"Star Keychain",category:"Keychains",emoji:"⭐",desc:"A bright little star to decorate your bag.",price:6},
- {id:7,name:"Mini Desk Gadget",category:"Gadgets",emoji:"⚙️",desc:"A fun moving model for your desk.",price:12},
- {id:8,name:"Bendy Octopus",category:"Animals",emoji:"🐙",desc:"A cheerful octopus with wiggly arms.",price:14},
- {id:9,name:"Heart Keychain",category:"Keychains",emoji:"💜",desc:"A little heart for your keys or backpack.",price:6}
+ {id:1,name:"Bendy Axolotl",category:"Animals",emoji:"🦎",desc:"A wiggly little friend with lots of personality.",price:12,model:"Axolotl.3mf"},
+ {id:2,name:"Articulated Snake",category:"Animals",emoji:"🐍",desc:"A flexible snake that bends and wiggles.",price:10,model:"singlelongsnake3MF.3mf"},
+ {id:3,name:"Mini Fidget Spinner",category:"Fidgets",emoji:"🌀",desc:"A pocket-sized spinner for your fidget collection.",price:8,model:"Ball_Bearing_608.3mf"},
+ {id:4,name:"Clicky Fidget",category:"Fidgets",emoji:"🎛️",desc:"A satisfying little clicker to keep your hands busy.",price:9,model:"AMS_VERSION_4-Key_Clicker.3mf"},
+ {id:5,name:"Mini Turtle",category:"Animals",emoji:"🐢",desc:"A tiny turtle pal for your desk.",price:8,model:"flexi_turtle_v2.3mf"},
+ {id:6,name:"Star Keychain",category:"Keychains",emoji:"⭐",desc:"A bright little star to decorate your bag.",price:6,model:"Star_Keychain.3mf"},
+ {id:7,name:"Mini Desk Gadget",category:"Gadgets",emoji:"⚙️",desc:"A fun moving model for your desk.",price:12,model:"Mini_Spiral_Cone_Fidget_1_Colour.3mf"},
+ {id:8,name:"Bendy Octopus",category:"Animals",emoji:"🐙",desc:"A cheerful octopus with wiggly arms.",price:14,model:"Bendy_Octopus.3mf"},
+ {id:9,name:"Heart Keychain",category:"Keychains",emoji:"💜",desc:"A little heart for your keys or backpack.",price:6,model:"Heart_Keychain.3mf"}
 ];
 const colors=["Red","Blue","Black","White"];
 const MOYASAR_PUBLISHABLE_KEY="PASTE_MOYASAR_PUBLISHABLE_KEY_HERE";
@@ -81,7 +82,7 @@ function show(id){$(id).classList.remove("hide");$(id).classList.add("flex")}
 function hide(id){$(id).classList.add("hide");$(id).classList.remove("flex")}
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>hide(b.dataset.close));
 function renderFilters(){const cats=["All","Fidgets","Animals","Keychains","Gadgets"];$("filters").innerHTML=cats.map((c,i)=>'<button data-cat="'+c+'" class="btn '+(i===0?'bg-violet-600 text-white':'bg-white border-2')+'">'+c+'</button>').join("");document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-cat]").forEach(x=>x.className="btn bg-white border-2");b.className="btn bg-violet-600 text-white";renderProducts(b.dataset.cat)})}
-function renderProducts(cat="All"){const q=$("search").value.toLowerCase();const list=products.filter(p=>(cat==="All"||p.category===cat)&&(p.name+" "+p.desc).toLowerCase().includes(q));$("products").innerHTML=list.map(p=>'<article class="fun bg-white p-5 flex flex-col"><div class="rounded-2xl bg-gradient-to-br from-yellow-100 to-sky-100 h-36 grid place-items-center text-7xl">'+p.emoji+'</div><div class="mt-4 flex-1"><span class="text-xs font-black text-violet-600">'+p.category+'</span><h3 class="text-xl font-black">'+p.name+'</h3><p class="text-slate-500 font-bold text-sm mt-1">'+p.desc+'</p></div><div class="flex items-center justify-between mt-4"><b class="text-lg">'+money(p.price)+'</b><button class="btn bg-yellow-300" onclick="addCart('+p.id+')">Add +</button></div></article>').join("")||'<p class="font-bold text-slate-500">No matching toys. Try another search!</p>'}
+function renderProducts(cat="All"){const q=$("search").value.toLowerCase();const list=products.filter(p=>(cat==="All"||p.category===cat)&&(p.name+" "+p.desc).toLowerCase().includes(q));$("products").innerHTML=list.map(p=>'<article class="fun bg-white p-5 flex flex-col"><div class="rounded-2xl bg-gradient-to-br from-yellow-100 to-sky-100 h-36 grid place-items-center text-7xl">'+p.emoji+'</div><div class="mt-4 flex-1"><span class="text-xs font-black text-violet-600">'+p.category+'</span><h3 class="text-xl font-black">'+p.name+'</h3><p class="text-slate-500 font-bold text-sm mt-1">'+p.desc+'</p></div><div class="grid grid-cols-2 gap-2 mt-4"><button class="btn bg-violet-100 text-violet-800" onclick="open3DPreview(\''+p.model+'\',\''+p.name.replace(/\'/g,"&#39;")+'\')">3D preview</button><button class="btn bg-yellow-300" onclick="addCart('+p.id+')">Add +</button></div><b class="text-lg mt-3">'+money(p.price)+'</b></article>').join("")||'<p class="font-bold text-slate-500">No matching toys. Try another search!</p>'}
 function saveCart(){localStorage.setItem("lc_cart",JSON.stringify(cart));$("cartCount").textContent=cart.reduce((n,x)=>n+x.qty,0)}
 function addCart(id){const p=products.find(x=>x.id===id);const color=prompt("Choose a colour: Red, Blue, Black or White","Blue");if(!color)return;const c=colors.find(x=>x.toLowerCase()===color.trim().toLowerCase());if(!c){toast("Please choose Red, Blue, Black or White.");return}const key=id+"-"+c;const found=cart.find(x=>x.key===key);if(found)found.qty++;else cart.push({key,id,name:p.name,emoji:p.emoji,price:p.price,color:c,qty:1});saveCart();renderCart();toast(p.name+" added to basket!")}
 function renderCart(){$("cartItems").innerHTML=cart.map(x=>'<div class="p-3 rounded-xl bg-slate-50 flex gap-3 items-center"><span class="text-3xl">'+x.emoji+'</span><div class="flex-1"><b>'+x.name+'</b><p class="text-sm text-slate-500">'+x.color+' · '+money(x.price)+' each</p><div class="flex items-center gap-3 mt-1"><button onclick="qty(\''+x.key+'\',-1)">−</button><b>'+x.qty+'</b><button onclick="qty(\''+x.key+'\',1)">+</button></div></div><b>'+money(x.price*x.qty)+'</b></div>').join("")||'<p class="text-slate-500 font-bold">Your basket is empty. Find something fun!</p>';$("cartTotal").textContent=money(cart.reduce((s,x)=>s+x.price*x.qty,0))}
@@ -220,4 +221,56 @@ $("customDesignForm").onsubmit=async e=>{
 async function init(){renderFilters();renderProducts();saveCart();renderCart();if(db){await loadUser();db.auth.onAuthStateChange(()=>loadUser());await handleMoyasarReturn()}else{console.warn("Add Supabase URL and publishable key to enable accounts and orders.")}}
 init();
 </script>
+
+<script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+import { OrbitControls } from "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js";
+import { ThreeMFLoader } from "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/3MFLoader.js";
+let scene,camera,renderer,controls,currentModel,animationId;
+const canvas=()=>document.getElementById("modelViewer");
+function setupViewer(){
+ const el=canvas();if(renderer){renderer.dispose();renderer=null}
+ scene=new THREE.Scene();scene.background=new THREE.Color(0xf1eaff);
+ camera=new THREE.PerspectiveCamera(42,el.clientWidth/Math.max(el.clientHeight,1),0.01,10000);
+ camera.position.set(3,3,4);
+ renderer=new THREE.WebGLRenderer({canvas:el,antialias:true,alpha:false});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+ renderer.setSize(el.clientWidth,el.clientHeight,false);
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+ scene.add(new THREE.HemisphereLight(0xffffff,0x9b8ab5,2));
+ const light=new THREE.DirectionalLight(0xffffff,2.5);light.position.set(4,7,5);scene.add(light);
+ controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;
+ const grid=new THREE.GridHelper(5,20,0xc8b9df,0xe1d9ee);grid.position.y=-1.15;scene.add(grid);
+}
+function frame(){
+ if(!renderer)return;
+ renderer.setAnimationLoop(()=>{controls?.update();renderer.render(scene,camera)});
+}
+window.open3DPreview=(file,name)=>{
+ document.getElementById("modelPreviewTitle").textContent=name+" — 3D preview";
+ document.getElementById("modelViewerStatus").textContent="Loading 3D model…";
+ document.getElementById("modelPreviewPanel").classList.remove("hide");document.getElementById("modelPreviewPanel").classList.add("flex");
+ setupViewer();if(currentModel){scene.remove(currentModel);currentModel=null}
+ const loader=new ThreeMFLoader();
+ loader.load("./models/"+encodeURIComponent(file),group=>{
+  currentModel=group;
+  const box=new THREE.Box3().setFromObject(group),center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());
+  group.position.sub(center);
+  const maxDim=Math.max(size.x,size.y,size.z)||1;group.scale.setScalar(2.5/maxDim);
+  scene.add(group);camera.position.set(3.2,2.7,3.8);controls.target.set(0,0,0);controls.update();
+  document.getElementById("modelViewerStatus").textContent="Drag the model to rotate it. Scroll or pinch to zoom.";
+  frame();
+ },undefined,error=>{
+  console.error("3MF preview failed:",error);
+  document.getElementById("modelViewerStatus").textContent="Sorry, this model could not be displayed. Please try again.";
+ });
+};
+window.close3DPreview=()=>{
+ const panel=document.getElementById("modelPreviewPanel");panel.classList.add("hide");panel.classList.remove("flex");
+ if(renderer)renderer.setAnimationLoop(null);
+};
+window.reset3DPreview=()=>{if(camera&&controls){camera.position.set(3.2,2.7,3.8);controls.target.set(0,0,0);controls.update()}};
+window.addEventListener("resize",()=>{if(!renderer||document.getElementById("modelPreviewPanel").classList.contains("hide"))return;const el=canvas();camera.aspect=el.clientWidth/Math.max(el.clientHeight,1);camera.updateProjectionMatrix();renderer.setSize(el.clientWidth,el.clientHeight,false)});
+</script>
+
 </body></html>
