@@ -6,6 +6,8 @@
 <meta name="description" content="Fun 3D printed fidget toys, animals, gadgets and keychains.">
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="https://cdn.moyasar.com/mpf/1.14.0/moyasar.css">
+<script src="https://cdn.moyasar.com/mpf/1.14.0/moyasar.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 *{font-family:Nunito,system-ui,sans-serif}body{background:#fffaf1;color:#253047}.fun{border-radius:24px;box-shadow:0 7px 0 #e7dfd2}.btn{border-radius:14px;font-weight:900;padding:11px 17px}.modal{background:#0008;backdrop-filter:blur(4px)}.hide{display:none!important}
@@ -41,7 +43,8 @@
 
 <div id="authPanel" class="hide fixed inset-0 z-50 modal items-center justify-center p-4"><div class="bg-white rounded-3xl p-6 w-full max-w-md"><div class="flex justify-between"><h2 id="authTitle" class="text-2xl font-black">Welcome!</h2><button data-close="authPanel">✕</button></div><p class="text-slate-500 font-bold text-sm mt-1">Create an account or log in with your username.</p><form id="authForm" class="space-y-3 mt-5"><input id="username" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" class="w-full border-2 rounded-xl p-3" placeholder="Username (letters, numbers, _)"><input id="password" required minlength="8" type="password" autocomplete="current-password" class="w-full border-2 rounded-xl p-3" placeholder="Password (at least 8 characters)"><button class="btn bg-violet-600 text-white w-full">Continue</button></form><button id="toggleAuth" class="text-violet-700 font-black mt-4">Need an account? Sign up</button><p id="authMsg" class="text-sm font-bold mt-3" aria-live="polite"></p><p class="text-xs text-slate-500 mt-4">Don't use a password you use elsewhere. Ask a parent or guardian to help.</p></div></div>
 
-<div id="checkoutPanel" class="hide fixed inset-0 z-50 modal items-center justify-center p-4"><div class="bg-white rounded-3xl p-6 w-full max-w-md"><div class="flex justify-between"><h2 class="text-2xl font-black">Delivery details 📦</h2><button data-close="checkoutPanel">✕</button></div><p class="text-slate-500 font-bold text-sm mt-2">We'll use your apartment number only to deliver this order. It is private and not shown to other customers.</p><form id="checkoutForm" class="space-y-3 mt-5"><label class="block font-black">Apartment number<input id="apartment" required maxlength="20" class="w-full border-2 rounded-xl p-3 mt-1" placeholder="Your apartment number"></label><button class="btn bg-violet-600 text-white w-full">Place order</button></form><p id="checkoutMsg" class="text-sm font-bold mt-3"></p></div></div>
+<div id="checkoutPanel" class="hide fixed inset-0 z-50 modal items-center justify-center p-4"><div class="bg-white rounded-3xl p-6 w-full max-w-md"><div class="flex justify-between"><h2 class="text-2xl font-black">Delivery details 📦</h2><button data-close="checkoutPanel">✕</button></div><p class="text-slate-500 font-bold text-sm mt-2">We'll use your apartment number only to deliver this order. It is private and not shown to other customers.</p><form id="checkoutForm" class="space-y-3 mt-5"><label class="block font-black">Apartment number<input id="apartment" required maxlength="20" class="w-full border-2 rounded-xl p-3 mt-1" placeholder="Your apartment number"></label><div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3"><b>💳 Pay securely online</b><p class="text-sm text-slate-600 mt-1">Moyasar checkout supports Visa, Mastercard and mada, subject to your parent’s approved account settings. Orders are only marked paid after payment verification.</p></div><button class="btn bg-violet-600 text-white w-full">Continue to secure payment</button></form><p id="checkoutMsg" class="text-sm font-bold mt-3"></p></div></div>
+<div id="paymentPanel" class="hide fixed inset-0 z-50 modal items-center justify-center p-4"><div class="bg-white rounded-3xl p-6 w-full max-w-lg max-h-[92vh] overflow-auto"><div class="flex justify-between items-center"><h2 class="text-2xl font-black">Secure payment 💳</h2><button data-close="paymentPanel">✕</button></div><p id="paymentSummary" class="text-sm text-slate-600 font-bold mt-2"></p><div class="mysr-form mt-4"></div><p id="paymentMsg" class="text-sm font-bold mt-3" aria-live="polite"></p><p class="text-xs text-slate-500 mt-3">Card details are entered directly into Moyasar’s secure form, not stored by LayerCraft 3D.</p></div></div>
 
 <div id="ordersPanel" class="hide fixed inset-0 z-50 modal items-center justify-center p-4"><div class="bg-white rounded-3xl p-6 w-full max-w-2xl max-h-[90vh] overflow-auto"><div class="flex justify-between"><h2 class="text-2xl font-black">My orders 📦</h2><button data-close="ordersPanel">✕</button></div><div id="ordersContent" class="mt-4"></div></div></div>
 
@@ -69,6 +72,7 @@ const products = [
  {id:9,name:"Heart Keychain",category:"Keychains",emoji:"💜",desc:"A little heart for your keys or backpack.",price:6}
 ];
 const colors=["Red","Blue","Black","White"];
+const MOYASAR_PUBLISHABLE_KEY="PASTE_MOYASAR_PUBLISHABLE_KEY_HERE";
 let cart=JSON.parse(localStorage.getItem("lc_cart")||"[]"), user=null, profile=null, isSignup=false;
 const $=id=>document.getElementById(id);
 const money=n=>"SAR "+Number(n).toFixed(2);
@@ -93,12 +97,64 @@ async function loadUser(){if(!db)return;const {data}=await db.auth.getSession();
 function updateAccount(){$("accountBtn").textContent=user?(profile?.username||"Account"):"Log in";$("adminBtn").classList.toggle("hide",!(profile&&profile.role==="admin"))}
 async function signOut(){await db.auth.signOut();user=null;profile=null;updateAccount();toast("You are logged out")}
 $("checkoutBtn").onclick=()=>{if(!cart.length)return;if(!user){hide("cartPanel");openAuth();toast("Log in before placing an order.");return}hide("cartPanel");$("checkoutMsg").textContent="";$("apartment").value=profile?.apartment_number||"";show("checkoutPanel")};
-$("checkoutForm").onsubmit=async e=>{e.preventDefault();if(!db||!user)return;const apartment=$("apartment").value.trim();if(!apartment)return;const total=cart.reduce((s,x)=>s+x.price*x.qty,0);const items=cart.map(({id,name,qty,color,price})=>({id,name,qty,color,unit_price:price}));$("checkoutMsg").textContent="Saving your order…";const pr=await db.from("profiles").update({apartment_number:apartment}).eq("id",user.id);if(pr.error){$("checkoutMsg").textContent=pr.error.message;return}const r=await db.from("orders").insert({user_id:user.id,customer_username:profile.username,apartment_number:apartment,items,total}).select().single();if(r.error){$("checkoutMsg").textContent=r.error.message;return}cart=[];saveCart();renderCart();hide("checkoutPanel");toast("Order placed! Your order number is "+r.data.id.slice(0,8));await loadUser()};
+$("checkoutForm").onsubmit=async e=>{
+ e.preventDefault();
+ if(!db||!user)return;
+ if(!MOYASAR_PUBLISHABLE_KEY||MOYASAR_PUBLISHABLE_KEY.includes("PASTE_")){
+  $("checkoutMsg").textContent="Moyasar is not connected yet. Ask your parent to add the publishable test key first.";
+  return;
+ }
+ const apartment=$("apartment").value.trim();
+ if(!apartment)return;
+ $("checkoutMsg").textContent="Preparing your secure checkout…";
+ const items=cart.map(({id,qty,color})=>({id,qty,color}));
+ const result=await db.functions.invoke("create-checkout-order",{body:{apartment_number:apartment,items}});
+ if(result.error||!result.data?.order){
+  $("checkoutMsg").textContent=result.data?.error||result.error?.message||"Could not prepare your order.";
+  return;
+ }
+ const order=result.data.order;
+ cart=[];saveCart();renderCart();hide("checkoutPanel");
+ $("paymentSummary").textContent="Order "+order.id.slice(0,8)+" · "+money(order.total);
+ $("paymentMsg").textContent="";
+ show("paymentPanel");
+ const form=$(".mysr-form");
+ form.innerHTML="";
+ try{
+  Moyasar.init({
+   element:".mysr-form",
+   amount:Math.round(Number(order.total)*100),
+   currency:"SAR",
+   description:"LayerCraft 3D order "+order.id.slice(0,8),
+   publishable_api_key:MOYASAR_PUBLISHABLE_KEY,
+   callback_url:window.location.origin+window.location.pathname+"?payment_return=1&order_id="+encodeURIComponent(order.id),
+   supported_networks:["visa","mastercard","mada"],
+   methods:["creditcard"],
+   metadata:{order_id:order.id},
+   on_failure:function(error){$("paymentMsg").textContent="Payment was not completed. "+String(error||"You can close this window and contact the store admin.")}
+  });
+ }catch(err){
+  $("paymentMsg").textContent="Could not load the payment form: "+(err.message||"Please try again.");
+ }
+};
+async function handleMoyasarReturn(){
+ const params=new URLSearchParams(window.location.search);
+ if(params.get("payment_return")!=="1")return;
+ const paymentId=params.get("id"),orderId=params.get("order_id");
+ if(!paymentId||!orderId){toast("Payment return details are missing.");return}
+ if(!user){toast("Log in to refresh your payment status.");return}
+ const result=await db.functions.invoke("verify-moyasar-payment",{body:{payment_id:paymentId,order_id:orderId}});
+ if(result.error||result.data?.error)toast(result.data?.error||result.error?.message||"Could not verify payment.");
+ else toast(result.data.message||"Payment status updated.");
+ window.history.replaceState({},document.title,window.location.pathname);
+ if(!$("ordersPanel").classList.contains("hide"))await renderOrders();
+ if(profile?.role==="admin")await renderAdmin();
+}
 $("ordersBtn").onclick=async()=>{if(!user){openAuth();return}show("ordersPanel");await renderOrders()};$("adminBtn").onclick=openAdmin;
-async function renderOrders(){const r=await db.from("orders").select("*").eq("user_id",user.id).order("created_at",{ascending:false});if(r.error){$("ordersContent").textContent=r.error.message;return}if(!r.data.length){$("ordersContent").innerHTML='<p class="font-bold text-slate-500">No orders yet. Your next adventure starts in the shop!</p>';return}$("ordersContent").innerHTML=r.data.map(o=>'<div class="border-2 rounded-2xl p-4 mb-3"><div class="flex justify-between gap-2"><b>Order '+o.id.slice(0,8)+'</b><span class="font-black text-violet-700">'+o.status+'</span></div><p class="text-xs text-slate-500">'+new Date(o.created_at).toLocaleString()+'</p><p class="my-2">'+o.items.map(i=>i.qty+' × '+i.name+' ('+i.color+')').join(", ")+'</p><b>'+money(o.total)+'</b>'+(o.cancellation_status==="requested"?'<p class="text-amber-700 font-bold mt-2">Cancellation request waiting for review</p>':o.cancellation_status==="denied"?'<p class="text-rose-700 font-bold mt-2">Cancellation request declined</p>':o.cancellation_status==="approved"?'<p class="text-green-700 font-bold mt-2">Cancellation approved</p>':(["Delivered","Cancelled"].includes(o.status)?"":'<button class="btn bg-rose-100 text-rose-800 mt-3" onclick="requestCancel(\''+o.id+'\')">Request cancellation</button>'))+'</div>').join("")}
+async function renderOrders(){const r=await db.from("orders").select("*").eq("user_id",user.id).order("created_at",{ascending:false});if(r.error){$("ordersContent").textContent=r.error.message;return}if(!r.data.length){$("ordersContent").innerHTML='<p class="font-bold text-slate-500">No orders yet. Your next adventure starts in the shop!</p>';return}$("ordersContent").innerHTML=r.data.map(o=>'<div class="border-2 rounded-2xl p-4 mb-3"><div class="flex justify-between gap-2"><b>Order '+o.id.slice(0,8)+'</b><span class="font-black text-violet-700">'+o.status+'</span></div><p class="text-xs text-slate-500">'+new Date(o.created_at).toLocaleString()+'</p><p class="my-2">'+o.items.map(i=>i.qty+' × '+i.name+' ('+i.color+')').join(", ")+'</p><b>'+money(o.total)+'</b><p class="text-sm font-bold mt-2">Payment: '+(o.payment_method==="moyasar"?"Moyasar card":"Not recorded")+' · '+(o.payment_status||"unpaid").toUpperCase()+'</p>'+(o.cancellation_status==="requested"?'<p class="text-amber-700 font-bold mt-2">Cancellation request waiting for review</p>':o.cancellation_status==="denied"?'<p class="text-rose-700 font-bold mt-2">Cancellation request declined</p>':o.cancellation_status==="approved"?'<p class="text-green-700 font-bold mt-2">Cancellation approved</p>':(["Delivered","Cancelled"].includes(o.status)?"":'<button class="btn bg-rose-100 text-rose-800 mt-3" onclick="requestCancel(\''+o.id+'\')">Request cancellation</button>'))+'</div>').join("")}
 async function requestCancel(id){const r=await db.from("orders").update({cancellation_status:"requested"}).eq("id",id);if(r.error){toast(r.error.message);return}toast("Cancellation request sent to the store admin.");renderOrders()}
 async function openAdmin(){if(!profile||profile.role!=="admin"){toast("Admin access only.");return}show("adminPanel");await renderAdmin();await renderAdminDesigns()}
-async function renderAdmin(){const r=await db.from("orders").select("*").order("created_at",{ascending:false});if(r.error){$("adminContent").textContent=r.error.message;return}if(!r.data.length){$("adminContent").textContent="No orders have been placed yet.";return}$("adminContent").innerHTML=r.data.map(o=>'<div class="border-2 rounded-2xl p-4 mb-3"><div class="flex flex-wrap justify-between gap-2"><div><b>'+o.customer_username+'</b> · Apartment '+o.apartment_number+'<p class="text-xs text-slate-500">'+new Date(o.created_at).toLocaleString()+'</p></div><b>'+money(o.total)+'</b></div><p class="my-2">'+o.items.map(i=>i.qty+' × '+i.name+' · '+i.color).join("<br>")+'</p><div class="flex flex-wrap gap-2 items-center"><select id="status-'+o.id+'" class="border-2 rounded-lg p-2">'+["New","Accepted","Printing","Ready","Delivered","Cancelled"].map(s=>'<option '+(o.status===s?"selected":"")+'>'+s+'</option>').join("")+'</select><button class="btn bg-violet-600 text-white" onclick="updateStatus(\''+o.id+'\')">Save status</button>'+(o.cancellation_status==="requested"?'<button class="btn bg-green-100 text-green-800" onclick="decideCancel(\''+o.id+'\',true)">Approve cancellation</button><button class="btn bg-rose-100 text-rose-800" onclick="decideCancel(\''+o.id+'\',false)">Decline</button>':'')+'</div><p class="text-sm mt-2">Cancellation: '+o.cancellation_status+'</p></div>').join("")}
+async function renderAdmin(){const r=await db.from("orders").select("*").order("created_at",{ascending:false});if(r.error){$("adminContent").textContent=r.error.message;return}if(!r.data.length){$("adminContent").textContent="No orders have been placed yet.";return}$("adminContent").innerHTML=r.data.map(o=>'<div class="border-2 rounded-2xl p-4 mb-3"><div class="flex flex-wrap justify-between gap-2"><div><b>'+o.customer_username+'</b> · Apartment '+o.apartment_number+'<p class="text-xs text-slate-500">'+new Date(o.created_at).toLocaleString()+'</p></div><b>'+money(o.total)+'</b></div><p class="my-2">'+o.items.map(i=>i.qty+' × '+i.name+' · '+i.color).join("<br>")+'</p><p class="text-sm font-bold mb-2">Payment: '+(o.payment_method==="moyasar"?"Moyasar card":"Not recorded")+' · '+(o.payment_status||"unpaid").toUpperCase()+(o.payment_status!=="paid"?' — do not start printing yet':'')+'</p><div class="flex flex-wrap gap-2 items-center"><select id="status-'+o.id+'" class="border-2 rounded-lg p-2">'+["New","Accepted","Printing","Ready","Delivered","Cancelled"].map(s=>'<option '+(o.status===s?"selected":"")+'>'+s+'</option>').join("")+'</select><button class="btn bg-violet-600 text-white" onclick="updateStatus(\''+o.id+'\')">Save status</button>'+(o.cancellation_status==="requested"?'<button class="btn bg-green-100 text-green-800" onclick="decideCancel(\''+o.id+'\',true)">Approve cancellation</button><button class="btn bg-rose-100 text-rose-800" onclick="decideCancel(\''+o.id+'\',false)">Decline</button>':'')+'</div><p class="text-sm mt-2">Cancellation: '+o.cancellation_status+'</p></div>').join("")}
 async function updateStatus(id){const status=$("status-"+id).value;const r=await db.rpc("admin_update_order",{p_order_id:id,p_status:status,p_cancellation_status:null});if(r.error){toast(r.error.message);return}await db.from("order_status_history").insert({order_id:id,status,changed_by:user.id});toast("Order updated.");renderAdmin()}
 async function decideCancel(id,yes){const r=await db.rpc("admin_update_order",{p_order_id:id,p_status:yes?"Cancelled":null,p_cancellation_status:yes?"approved":"denied"});if(r.error){toast(r.error.message);return}toast(yes?"Cancellation approved.":"Cancellation declined.");renderAdmin()}
 
@@ -161,7 +217,7 @@ $("customDesignForm").onsubmit=async e=>{
  }catch(err){$("customDesignMsg").textContent=err.message||"Could not send request. Please try again."}
 };
 
-async function init(){renderFilters();renderProducts();saveCart();renderCart();if(db){await loadUser();db.auth.onAuthStateChange(()=>loadUser())}else{$("authMsg")?.textContent;console.warn("Add Supabase URL and anon key to enable accounts and orders.")}}
+async function init(){renderFilters();renderProducts();saveCart();renderCart();if(db){await loadUser();db.auth.onAuthStateChange(()=>loadUser());await handleMoyasarReturn()}else{console.warn("Add Supabase URL and publishable key to enable accounts and orders.")}}
 init();
 </script>
 </body></html>
