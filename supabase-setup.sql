@@ -119,7 +119,7 @@ returns void
 language plpgsql
 security definer
 set search_path = public
-as $
+as $func$
 begin
   if not public.is_admin() then
     raise exception 'Admin access required';
@@ -130,8 +130,9 @@ begin
       updated_at = now()
   where id = p_order_id;
 end;
-$;
-revoke all on function public.admin_update_order(uuid,text,text) from public, anon;\ngrant execute on function public.admin_update_order(uuid,text,text) to authenticated;
+$func$;
+revoke all on function public.admin_update_order(uuid,text,text) from public, anon;
+grant execute on function public.admin_update_order(uuid,text,text) to authenticated;
 
 drop policy if exists "Owner or admin reads status history" on public.order_status_history;
 create policy "Owner or admin reads status history"
