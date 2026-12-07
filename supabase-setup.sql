@@ -163,3 +163,63 @@ grant select, insert on public.order_status_history to authenticated;
 -- After creating your own account on the website, run this separately
 -- (replace the username with your exact username):
 -- update public.profiles set role = 'admin' where username = 'YOUR_USERNAME';
+
+
+-- Private storage and custom design requests.
+create table if not exists public.custom_design_requests (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  customer_username text not null,
+  design_name text not null check (char_length(design_name) between 1 and 70),
+  description text not null check (char_length(description) between 1 and 1200),
+  preferred_color text,
+  image_path text,
+  model_path text,
+  status text not null default 'Pending'
+    check (status in ('Pending','Accepted','Declined','Printing','Ready')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.custom_design_requests enable row level security;
+
+drop policy if exists "Customers create own custom requests" on public.custom_design_requests;
+create policy "Customers create own custom requests"
+on public.custom_design_requests for insert to authenticated
+with check (user_id = auth.uid());
+
+drop policy if exists "Customers and admin read custom requests" on public.custom_design_requests;
+create policy "Customers and admin read custom requests"
+on public.custom_design_requests for select to authenticated
+using (user_id = auth.uid() or public.is_admin());
+
+drop policy if exists "Admin updates custom requests" on public.custom_design_requests;
+create policy "Admin updates custom requests"
+on public.custom_design_requests for update to authenticated
+using (public.is_admin()) with check (public.is_admin());
+
+grant select, insert on public.custom_design_requests to authenticated;
+grant update (status, updated_at) on public.custom_design_requests to authenticated;
+
+insert into storage.buckets (id, name, public, file_size_limit)
+values ('custom-design-files', 'custom-design-files', false, 26214400)
+on conflict (id) do update set public = false, file_size_limit = 26214400;
+
+drop policy if exists "Users upload own custom design files" on storage.objects;
+create policy "Users upload own custom design files"
+on storage.objects for insert to authenticated
+with check (
+  bucket_id = 'custom-design-files'
+  and (storage.foldername(name))[1] = auth.uid()::text
+);
+
+drop policy if exists "Owners and admins read custom design files" on storage.objects;
+create policy "Owners and admins read custom design files"
+on storage.objects for select to authenticated
+using (
+  bucket_id = 'custom-design-files'
+  and (
+    (storage.foldername(name))[1] = auth.uid()::text
+    or public.is_admin()
+  )
+);
