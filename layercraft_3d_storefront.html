@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LayerCraft 3D | Precision 3D Prints & Custom Fabrication</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: '#09090b',
+                        slateDark: '#121216',
+                        cardDark: '#18181f',
+                        cyanGlow: '#06b6d4',
+                        orangeGlow: '#f97316',
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-12px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-obsidian text-zinc-100 font-sans antialiased selection:bg-cyan-500 selection:text-obsidian overflow-x-hidden">
+
+    <!-- Toast Notification Container (Replaces alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+    <!-- Sticky Glassmorphism Navbar -->
+    <header class="sticky top-0 z-40 w-full backdrop-blur-xl bg-obsidian/80 border-b border-zinc-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                <!-- Brand Logo -->
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform">
+                        <i class="ph-bold ph-cube text-obsidian text-2xl"></i>
+                    </div>
+                    <div>
+                        <span class="font-extrabold text-xl tracking-tight text-white">LAYER<span class="text-cyan-400">CRAFT</span></span>
+                        <span class="hidden sm:block text-[10px] font-mono uppercase tracking-widest text-zinc-400 -mt-1">Additive Studio</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-zinc-300">
+                    <a href="#catalog" class="hover:text-cyan-400 transition-colors">Storefront</a>
+                    <a href="#custom-quote" class="hover:text-orange-400 transition-colors flex items-center gap-1.5">
+                        <span>Custom Print Quote</span>
+                        <span class="px-1.5 py-0.5 text-[10px] font-mono bg-orange-500/20 text-orange-400 border border-orange-500/30 rounded">PRO</span>
+                    </a>
+                    <a href="#materials-guide" class="hover:text-cyan-400 transition-colors">Materials</a>
+                </nav>
+
+                <!-- Action Controls -->
+                <div class="flex items-center gap-3">
+                    <a href="#custom-quote" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-800/90 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 transition-all">
+                        <i class="ph-bold ph-upload-simple text-orange-400"></i>
+                        <span>Upload STL</span>
+                    </a>
+                    
+                    <!-- Cart Button -->
+                    <button id="open-cart-btn" aria-label="Open Shopping Cart" class="relative p-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 hover:border-cyan-500/50 text-zinc-200 transition-all group">
+                        <i class="ph-bold ph-shopping-cart text-xl group-hover:text-cyan-400 transition-colors"></i>
+                        <span id="cart-badge" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-orange-500 text-obsidian font-mono font-bold text-xs flex items-center justify-center shadow-md shadow-orange-500/30 transition-transform scale-100">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Banner Section -->
+    <section class="relative pt-12 pb-20 lg:pt-20 lg:pb-28 overflow-hidden border-b border-zinc-800/60">
+        <!-- Ambient Background Glows -->
+        <div class="absolute top-0 left-1/4 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-orange-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <!-- Subtle Grid Pattern -->
+        <div class="absolute inset-0 bg-[linear-gradient(to_right,#27272a_1px,transparent_1px),linear-gradient(to_bottom,#27272a_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-25 pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <!-- Left Copy -->
+                <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-900/90 border border-zinc-800 text-xs font-mono text-cyan-400">
+                        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+                        <span>0.05MM RESIN & MULTI-COLOR FDM READY</span>
+                    </div>
+
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.1]">
+                        Layer by Layer, <br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-300 to-orange-400">Engineered to Impress.</span>
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-zinc-400 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                        Discover ultra-detailed tabletop miniatures, geometric home sculptures, ergonomic desk gadgets, and industrial-grade custom parts—printed on demand in premium polymers.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                        <a href="#catalog" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-cyan-400 hover:from-cyan-400 hover:to-cyan-300 text-obsidian font-bold text-sm shadow-lg shadow-cyan-500/25 flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5">
+                            <span>Explore Catalog</span>
+                            <i class="ph-bold ph-arrow-down-right text-lg"></i>
+                        </a>
+                        <a href="#custom-quote" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-semibold text-sm border border-zinc-700 hover:border-orange-500/60 flex items-center justify-center gap-2 transition-all">
+                            <i class="ph-bold ph-sliders text-orange-400 text-lg"></i>
+                            <span>Instant Custom Quote</span>
+                        </a>
+                    </div>
+
+                    <!-- Trust Metrics -->
+                    <div class="grid grid-cols-3 gap-4 pt-6 border-t border-zinc-800/80 max-w-lg mx-auto lg:mx-0">
+                        <div>
+                            <div class="text-xl sm:text-2xl font-mono font-bold text-white">50<span class="text-cyan-400">µm</span></div>
+                            <div class="text-xs text-zinc-500">Layer Precision</div>
+                        </div>
+                        <div>
+                            <div class="text-xl sm:text-2xl font-mono font-bold text-white">12<span class="text-orange-400">+</span></div>
+                            <div class="text-xs text-zinc-500">Pro Filaments</div>
+                        </div>
+                        <div>
+                            <div class="text-xl sm:text-2xl font-mono font-bold text-white">48<span class="text-cyan-400">hr</span></div>
+                            <div class="text-xs text-zinc-500">Dispatch Time</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Showcase Card -->
+                <div class="lg:col-span-5 relative">
+                    <div class="relative rounded-3xl bg-gradient-to-b from-zinc-800/60 to-zinc-900/90 p-2 border border-zinc-700/60 shadow-2xl animate-float">
+                        <div class="relative rounded-2xl overflow-hidden bg-slateDark aspect-[4/3]">
+                            <img src="https://images.unsplash.com/photo-1631541909061-71e349d1f203?auto=format&fit=crop&w=900&q=80" 
+                                 onerror="this.src='https://placehold.co/800x600/121216/06b6d4?text=Precision+3D+Print+Showcase'"
+                                 alt="3D Printed Geometric Sculpture and Mechanical Parts" 
+                                 class="w-full h-full object-cover opacity-90 hover:scale-105 transition-transform duration-700">
+                            <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-transparent to-transparent"></div>
+                            
+                            <!-- Floating Spec Badge -->
+                            <div class="absolute bottom-4 left-4 right-4 p-4 rounded-xl bg-obsidian/85 backdrop-blur-md border border-zinc-800 flex items-center justify-between">
+                                <div>
+                                    <span class="text-[10px] font-mono uppercase tracking-wider text-orange-400">Featured Print</span>
+                                    <h3 class="text-sm font-bold text-white">Cyber-Vortex Voronoi Lamp</h3>
+                                    <p class="text-xs text-zinc-400">Matte Obsidian PLA • 0.16mm Layer</p>
+                                </div>
+                                <button onclick="openProductModal(2)" class="px-3.5 py-2 rounded-lg bg-cyan-500/20 hover:bg-cyan-500 text-cyan-300 hover:text-obsidian border border-cyan-500/40 text-xs font-bold transition-colors">
+                                    Configure
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Filterable Product Catalog -->
+    <section id="catalog" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Section Header & Search/Filter Controls -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+            <div>
+                <span class="text-xs font-mono uppercase tracking-widest text-cyan-400">// Ready-to-Print Collection</span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-1">Curated 3D Prints</h2>
+            </div>
+
+            <!-- Search Input -->
+            <div class="relative w-full md:w-72">
+                <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 text-lg"></i>
+                <input type="text" id="search-input" placeholder="Search models, parts..." 
+                       class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-cyan-500 focus:outline-none text-sm text-white placeholder-zinc-500 transition-colors">
+            </div>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div id="category-filters" class="flex flex-wrap items-center gap-2.5 mb-10">
+            <button data-category="All" class="filter-btn active px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-cyan-500 text-obsidian shadow-md shadow-cyan-500/20 transition-all">
+                All Prints
+            </button>
+            <button data-category="Miniatures" class="filter-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-zinc-900 text-zinc-300 hover:bg-zinc-800 border border-zinc-800 transition-all">
+                Miniatures
+            </button>
+            <button data-category="Home Decor" class="filter-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-zinc-900 text-zinc-300 hover:bg-zinc-800 border border-zinc-800 transition-all">
+                Home Decor
+            </button>
+            <button data-category="Gadgets" class="filter-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-zinc-900 text-zinc-300 hover:bg-zinc-800 border border-zinc-800 transition-all">
+                Gadgets
+            </button>
+            <button data-category="Custom Parts" class="filter-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-zinc-900 text-zinc-300 hover:bg-zinc-800 border border-zinc-800 transition-all">
+                Custom Parts
+            </button>
+        </div>
+
+        <!-- Product Grid -->
+        <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Populated dynamically via JavaScript -->
+        </div>
+
+        <!-- Empty State for Search -->
+        <div id="empty-catalog" class="hidden text-center py-16 px-4 rounded-2xl bg-zinc-900/50 border border-zinc-800">
+            <i class="ph ph-cube-transparent text-5xl text-zinc-600 mb-3"></i>
+            <h3 class="text-lg font-bold text-white">No matching 3D models found</h3>
+            <p class="text-sm text-zinc-400 mt-1 mb-4">Try clearing your search filter or request a custom print below.</p>
+            <button onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-cyan-500 text-obsidian font-bold text-xs">Reset Filters</button>
+        </div>
+    </section>
+
+    <!-- Materials Guide Strip -->
+    <section id="materials-guide" class="py-12 border-y border-zinc-800/80 bg-slateDark/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="p-6 rounded-2xl bg-zinc-900/80 border border-zinc-800 flex items-start gap-4">
+                    <div class="w-11 h-11 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center shrink-0 text-cyan-400">
+                        <i class="ph-bold ph-leaf text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-white text-base">Matte & Silk PLA</h3>
+                        <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Eco-friendly bio-polymer ideal for sculptures, desk organizers, and vibrant multi-color display models.</p>
+                    </div>
+                </div>
+                <div class="p-6 rounded-2xl bg-zinc-900/80 border border-zinc-800 flex items-start gap-4">
+                    <div class="w-11 h-11 rounded-xl bg-orange-500/10 border border-orange-500/30 flex items-center justify-center shrink-0 text-orange-400">
+                        <i class="ph-bold ph-drop text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-white text-base">8K Tough Resin</h3>
+                        <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Ultra-smooth, injection-mold surface finish at 0.05mm resolution. Built for tabletop miniatures and intricate busts.</p>
+                    </div>
+                </div>
+                <div class="p-6 rounded-2xl bg-zinc-900/80 border border-zinc-800 flex items-start gap-4">
+                    <div class="w-11 h-11 rounded-xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center shrink-0 text-purple-400">
+                        <i class="ph-bold ph-gear-six text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-white text-base">Carbon-Reinforced PETG</h3>
+                        <p class="text-xs text-zinc-400 mt-1 leading-relaxed">High impact strength, heat resistance up to 80°C, and chemical durability for functional mechanical brackets.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Custom 3D Print Quote Request Form -->
+    <section id="custom-quote" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="rounded-3xl bg-gradient-to-br from-zinc-900 via-slateDark to-zinc-900 border border-zinc-800 overflow-hidden shadow-2xl">
+            <div class="grid grid-cols-1 lg:grid-cols-12">
+                <!-- Left Info & Live Estimator Summary -->
+                <div class="lg:col-span-5 p-8 sm:p-10 bg-zinc-900/90 border-b lg:border-b-0 lg:border-r border-zinc-800 flex flex-col justify-between">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/30 text-orange-400 font-mono text-xs mb-4">
+                            <i class="ph-bold ph-sparkle"></i> ON-DEMAND FABRICATION
+                        </span>
+                        <h2 class="text-3xl font-extrabold text-white">Have Your Own 3D Model?</h2>
+                        <p class="text-sm text-zinc-400 mt-3 leading-relaxed">
+                            Configure your custom STL, OBJ, or STEP print parameters. Adjust material, structural infill, and scale to see your real-time estimate—or add your custom job directly to your cart.
+                        </p>
+
+                        <!-- Real-Time Quote Breakdown Card -->
+                        <div class="mt-8 p-5 rounded-2xl bg-obsidian border border-zinc-800 space-y-3">
+                            <div class="flex items-center justify-between text-xs font-mono text-zinc-400">
+                                <span>ESTIMATED PRINT TIME</span>
+                                <span id="quote-time" class="text-cyan-400 font-bold">4h 20m</span>
+                            </div>
+                            <div class="flex items-center justify-between text-xs font-mono text-zinc-400">
+                                <span>FILAMENT / RESIN WEIGHT</span>
+                                <span id="quote-weight" class="text-zinc-200">68g</span>
+                            </div>
+                            <div class="flex items-center justify-between text-xs font-mono text-zinc-400">
+                                <span>SELECTED SPEC</span>
+                                <span id="quote-spec-summary" class="text-orange-400">PLA • 20% • 100%</span>
+                            </div>
+                            <div class="pt-3 border-t border-zinc-800 flex items-baseline justify-between">
+                                <span class="text-sm font-semibold text-zinc-300">Estimated Total</span>
+                                <span id="quote-price" class="text-3xl font-mono font-extrabold text-white">$24.50</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 pt-6 border-t border-zinc-800/80 flex items-center gap-3 text-xs text-zinc-400">
+                        <i class="ph-fill ph-shield-check text-cyan-400 text-xl shrink-0"></i>
+                        <span>Every custom file undergoes manual manifold & wall-thickness inspection before slicing.</span>
+                    </div>
+                </div>
+
+                <!-- Right Interactive Form -->
+                <form id="custom-quote-form" class="lg:col-span-7 p-8 sm:p-10 space-y-6">
+                    <!-- File Dropzone / Model Name -->
+                    <div>
+                        <label class="block text-xs font-mono uppercase tracking-wider text-zinc-400 mb-2">1. Upload 3D Mesh (.STL, .OBJ, .3MF) or Project Name</label>
+                        <div id="dropzone" class="relative rounded-2xl border-2 border-dashed border-zinc-700 hover:border-cyan-500 bg-obsidian/60 p-6 text-center transition-colors cursor-pointer">
+                            <input type="file" id="stl-file-input" accept=".stl,.obj,.3mf,.step" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                            <i class="ph-duotone ph-file-arrow-up text-3xl text-cyan-400 mb-2"></i>
+                            <p id="file-label" class="text-sm font-semibold text-white">Click or drag 3D file here</p>
+                            <p class="text-xs text-zinc-500 mt-1">Max file size 100MB • Or enter a custom part title below</p>
+                        </div>
+                        <input type="text" id="custom-part-name" placeholder="Custom Part Name (e.g., Drone Camera Mount v2)" required
+                               class="mt-3 w-full px-4 py-3 rounded-xl bg-obsidian border border-zinc-800 focus:border-cyan-500 focus:outline-none text-sm text-white placeholder-zinc-500">
+                    </div>
+
+                    <!-- Material Selection -->
+                    <div>
+                        <label class="block text-xs font-mono uppercase tracking-wider text-zinc-400 mb-2">2. Polymer / Resin Material</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="quote-material" value="PLA" data-mult="1.0" checked class="peer sr-only">
+                                <div class="p-3.5 rounded-xl bg-obsidian border border-zinc-800 peer-checked:border-cyan-400 peer-checked:bg-cyan-500/10 transition-all">
+                                    <div class="flex items-center justify-between">
+                                        <span class="font-bold text-sm text-white">PLA+</span>
+                                        <span class="text-[10px] font-mono text-cyan-400">1.0x</span>
+                                    </div>
+                                    <p class="text-[11px] text-zinc-400 mt-1">Crisp detail, rigid</p>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="quote-material" value="Resin" data-mult="1.45" class="peer sr-only">
+                                <div class="p-3.5 rounded-xl bg-obsidian border border-zinc-800 peer-checked:border-orange-400 peer-checked:bg-orange-500/10 transition-all">
+                                    <div class="flex items-center justify-between">
+                                        <span class="font-bold text-sm text-white">8K Resin</span>
+                                        <span class="text-[10px] font-mono text-orange-400">1.45x</span>
+                                    </div>
+                                    <p class="text-[11px] text-zinc-400 mt-1">Ultra-smooth finish</p>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="quote-material" value="PETG" data-mult="1.25" class="peer sr-only">
+                                <div class="p-3.5 rounded-xl bg-obsidian border border-zinc-800 peer-checked:border-cyan-400 peer-checked:bg-cyan-500/10 transition-all">
+                                    <div class="flex items-center justify-between">
+                                        <span class="font-bold text-sm text-white">PETG-CF</span>
+                                        <span class="text-[10px] font-mono text-cyan-400">1.25x</span>
+                                    </div>
+                                    <p class="text-[11px] text-zinc-400 mt-1">Heat & impact tough</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Infill & Scale Sliders -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <!-- Infill Density -->
+                        <div class="p-4 rounded-xl bg-obsidian border border-zinc-800">
+                            <div class="flex justify-between items-center mb-2">
+                                <label for="infill-slider" class="text-xs font-mono uppercase text-zinc-400">3. Infill Density</label>
+                                <span id="infill-val" class="text-sm font-mono font-bold text-cyan-400">20%</span>
+                            </div>
+                            <input type="range" id="infill-slider" min="10" max="100" step="5" value="20" 
+                                   class="w-full accent-cyan-400 cursor-pointer h-2 bg-zinc-800 rounded-lg">
+                            <div class="flex justify-between text-[10px] text-zinc-500 font-mono mt-1.5">
+                                <span>10% Light</span>
+                                <span>50% Strong</span>
+                                <span>100% Solid</span>
+                            </div>
+                        </div>
+
+                        <!-- Scale Multiplier -->
+                        <div class="p-4 rounded-xl bg-obsidian border border-zinc-800">
+                            <div class="flex justify-between items-center mb-2">
+                                <label for="scale-slider" class="text-xs font-mono uppercase text-zinc-400">4. Model Scale</label>
+                                <span id="scale-val" class="text-sm font-mono font-bold text-orange-400">100%</span>
+                            </div>
+                            <input type="range" id="scale-slider" min="50" max="200" step="10" value="100" 
+                                   class="w-full accent-orange-500 cursor-pointer h-2 bg-zinc-800 rounded-lg">
+                            <div class="flex justify-between text-[10px] text-zinc-500 font-mono mt-1.5">
+                                <span>50% Mini</span>
+                                <span>100% Native</span>
+                                <span>200% XL</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Color & Notes -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="quote-color" class="block text-xs font-mono uppercase text-zinc-400 mb-2">5. Filament / Resin Color</label>
+                            <select id="quote-color" class="w-full px-4 py-3 rounded-xl bg-obsidian border border-zinc-800 focus:border-cyan-500 focus:outline-none text-sm text-white">
+                                <option value="Obsidian Matte Black">Obsidian Matte Black</option>
+                                <option value="Cyber Cyan">Cyber Cyan</option>
+                                <option value="Reactor Orange">Reactor Orange</option>
+                                <option value="Titanium Silver">Titanium Silver</option>
+                                <option value="Arctic White">Arctic White</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="quote-email" class="block text-xs font-mono uppercase text-zinc-400 mb-2">6. Contact Email</label>
+                            <input type="email" id="quote-email" placeholder="maker@domain.com" required
+                                   class="w-full px-4 py-3 rounded-xl bg-obsidian border border-zinc-800 focus:border-cyan-500 focus:outline-none text-sm text-white placeholder-zinc-500">
+                        </div>
+                    </div>
+
+                    <!-- Submit Actions -->
+                    <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                        <button type="submit" class="flex-1 py-3.5 px-6 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-obsidian font-bold text-sm shadow-lg shadow-orange-500/20 flex items-center justify-center gap-2 transition-all">
+                            <i class="ph-bold ph-shopping-bag-open text-lg"></i>
+                            <span>Add Custom Print to Cart</span>
+                        </button>
+                        <button type="button" id="send-quote-only-btn" class="py-3.5 px-6 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-sm border border-zinc-700 transition-all">
+                            Request Engineer Review
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-zinc-800/80 bg-obsidian py-12 text-zinc-400 text-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-400">
+                    <i class="ph-bold ph-cube text-lg"></i>
+                </div>
+                <span class="font-bold text-white">LAYERCRAFT 3D</span>
+                <span class="text-xs text-zinc-600 font-mono">© 2026 Additive Studio</span>
+            </div>
+            <div class="flex items-center gap-6 text-xs font-mono">
+                <a href="#catalog" class="hover:text-cyan-400 transition-colors">CATALOG</a>
+                <a href="#custom-quote" class="hover:text-orange-400 transition-colors">CUSTOM STL</a>
+                <a href="#materials-guide" class="hover:text-cyan-400 transition-colors">TOLERANCES (±0.15mm)</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- PRODUCT DETAIL & CONFIGURATOR MODAL -->
+    <div id="product-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md">
+        <div class="relative w-full max-w-3xl rounded-3xl bg-cardDark border border-zinc-700/80 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+            <!-- Modal Close Button -->
+            <button id="close-modal-btn" aria-label="Close modal" class="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-obsidian/80 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 hover:text-white flex items-center justify-center transition-colors">
+                <i class="ph-bold ph-x text-lg"></i>
+            </button>
+
+            <div class="overflow-y-auto grid grid-cols-1 md:grid-cols-12">
+                <!-- Left Image Preview -->
+                <div class="md:col-span-5 bg-obsidian relative min-h-[240px] md:min-h-full">
+                    <img id="modal-img" src="" alt="Product Preview" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-cardDark via-transparent to-transparent md:hidden"></div>
+                    <span id="modal-category" class="absolute top-4 left-4 px-3 py-1 rounded-lg bg-obsidian/85 backdrop-blur-md border border-zinc-700 text-xs font-mono text-cyan-400">Category</span>
+                </div>
+
+                <!-- Right Material & Color Configurator -->
+                <div class="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between space-y-6">
+                    <div>
+                        <div class="flex items-center gap-2 text-xs font-mono text-zinc-400 mb-1">
+                            <span id="modal-dimensions">140 × 110 × 185 mm</span>
+                            <span>•</span>
+                            <span id="modal-layer-height">0.12mm Layer</span>
+                        </div>
+                        <h3 id="modal-title" class="text-2xl font-extrabold text-white">Product Title</h3>
+                        <p id="modal-desc" class="text-sm text-zinc-400 mt-2 leading-relaxed">Product description goes here.</p>
+
+                        <!-- Material Selector -->
+                        <div class="mt-6">
+                            <label class="block text-xs font-mono uppercase tracking-wider text-zinc-400 mb-2.5">Select Print Material</label>
+                            <div id="modal-materials" class="grid grid-cols-3 gap-2.5">
+                                <!-- Injected dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Color Swatch Selector -->
+                        <div class="mt-5">
+                            <div class="flex items-center justify-between mb-2.5">
+                                <label class="text-xs font-mono uppercase tracking-wider text-zinc-400">Select Polymer Color</label>
+                                <span id="modal-selected-color-name" class="text-xs font-semibold text-cyan-400">Cyber Cyan</span>
+                            </div>
+                            <div id="modal-colors" class="flex flex-wrap items-center gap-3">
+                                <!-- Injected dynamically -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Price & Add to Cart Footer -->
+                    <div class="pt-5 border-t border-zinc-800 flex items-center justify-between gap-4">
+                        <div>
+                            <span class="block text-[11px] font-mono text-zinc-500 uppercase">Configured Price</span>
+                            <span id="modal-price" class="text-2xl sm:text-3xl font-mono font-extrabold text-white">$0.00</span>
+                        </div>
+                        <button id="modal-add-to-cart" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-cyan-400 hover:from-cyan-400 hover:to-cyan-300 text-obsidian font-bold text-sm shadow-lg shadow-cyan-500/25 flex items-center gap-2 transition-all">
+                            <i class="ph-bold ph-shopping-cart-simple text-lg"></i>
+                            <span>Add to Cart</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE SHOPPING CART DRAWER -->
+    <div id="cart-drawer-backdrop" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm transition-opacity">
+        <div id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-slateDark border-l border-zinc-800 shadow-2xl flex flex-col transform translate-x-full transition-transform duration-300">
+            <!-- Drawer Header -->
+            <div class="p-6 border-b border-zinc-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="ph-bold ph-shopping-cart text-cyan-400 text-xl"></i>
+                    <h3 class="font-extrabold text-lg text-white">Print Queue Cart</h3>
+                    <span id="drawer-count" class="px-2 py-0.5 rounded-md bg-zinc-800 text-xs font-mono text-zinc-300">0</span>
+                </div>
+                <button id="close-cart-btn" aria-label="Close Cart" class="p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white transition-colors">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Cart Items List -->
+            <div id="cart-items-container" class="flex-1 overflow-y-auto p-6 space-y-4">
+                <!-- Populated dynamically -->
+            </div>
+
+            <!-- Checkout Summary Footer -->
+            <div class="p-6 border-t border-zinc-800 bg-obsidian/90 space-y-4">
+                <div class="space-y-2 text-sm">
+                    <div class="flex justify-between text-zinc-400">
+                        <span>Subtotal</span>
+                        <span id="cart-subtotal" class="font-mono text-zinc-200">$0.00</span>
+                    </div>
+                    <div class="flex justify-between text-zinc-400">
+                        <span>Insured Courier Shipping</span>
+                        <span id="cart-shipping" class="font-mono text-cyan-400">FREE</span>
+                    </div>
+                    <div class="pt-2 border-t border-zinc-800 flex justify-between items-baseline">
+                        <span class="font-bold text-white">Total Due</span>
+                        <span id="cart-total" class="text-2xl font-mono font-extrabold text-orange-400">$0.00</span>
+                    </div>
+                </div>
+
+                <button id="checkout-btn" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 disabled:opacity-40 disabled:pointer-events-none text-obsidian font-extrabold text-sm shadow-lg shadow-orange-500/20 flex items-center justify-center gap-2 transition-all">
+                    <i class="ph-bold ph-lock-key text-lg"></i>
+                    <span>Proceed to Checkout</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // --- 1. PRODUCT CATALOG DATA ---
+        const products = [
+            {
+                id: 1,
+                name: "AetherMech Samurai Bust",
+                category: "Miniatures",
+                basePrice: 34.00,
+                dimensions: "110 × 95 × 150 mm",
+                layerHeight: "0.05mm Resin / 0.12mm FDM",
+                badge: "Best Seller",
+                image: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=700&q=80",
+                fallback: "https://placehold.co/600x450/18181f/06b6d4?text=AetherMech+Bust",
+                description: "High-detail cybernetic samurai collectible featuring articulated visor plates and intricate armor paneling. Recommended in 8K Tough Resin for razor-sharp edge definition."
+            },
+            {
+                id: 2,
+                name: "Cyber-Vortex Voronoi Lamp",
+                category: "Home Decor",
+                basePrice: 48.00,
+                dimensions: "165 × 165 × 240 mm",
+                layerHeight: "0.16mm Precision",
+                badge: "LED Included",
+                image: "https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=700&q=80",
+                fallback: "https://placehold.co/600x450/18181f/f97316?text=Voronoi+Lamp",
+                description: "Parametric cellular lampshade that casts dramatic geometric shadows across your workspace. Includes warm-white USB-C LED puck base."
+            },
+            {
+                id: 3,
+                name: "HexDock Modular Desk Organizer",
+                category: "Gadgets",
+                basePrice: 26.00,
+                dimensions: "210 × 120 × 85 mm",
+                layerHeight: "0.20mm Structural",
+                badge: "Modular",
+                image: "https://images.unsplash.com/photo-1593642632823-8f785ba67e45?auto=format&fit=crop&w=700&q=80",
+                fallback: "https://placehold.co/600x450/18181f/06b6d4?text=HexDock+Organizer",
+                description: "Magnetic interlocking honeycomb trays for SD cards, mechanical keycaps, USB drives, and precision drivers. Snap-fit expansion ready."
+            },
+            {
+                id: 4,
+                name: "Carbon-PETG FPV Gimbal Mount",
+                category: "Custom Parts",
+                basePrice: 22.00,
+                dimensions: "88 × 64 × 42 mm",
+                layerHeight: "0.16mm Carbon-Infill",
+                badge: "High Strength",
+                image: "https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=700&q=80",
+                fallback: "https://placehold.co/600x450/18181f/f97316?text=FPV+Gimbal+Mount",
+                description: "Vibration-damped camera mounting bracket engineered for 5-inch freestyle frames. Printed with reinforced perimeters for crash survivability."
+            },
+            {
+                id: 5,
+                name: "Chronos Dragon Dice Tower",
+                category: "Miniatures",
+                basePrice: 39.00,
+                dimensions: "130 × 145 × 215 mm",
+                layerHeight: "0.12mm Fine",
+                badge: "Tabletop Ready",
+                image: "https://images.unsplash.com/photo-1605806616949-1e87b487fc2f?auto=format&fit=crop&w=700&q=80",
+                fallback: "https://placehold.co/600x450/18181f/06b6d4?text=Dragon+Dice+Tower",
+                description: "Internal spiral baffle guarantees true random rolls for polyhedral RPG dice sets while coiled dragon scales guard the catch tray."
+            },
+            {
+                id: 6,
+                name: "Topo-Relief Mars Planter",
+                category: "Home Decor",
+                basePrice: 29.00,
+                dimensions: "140 × 140 × 125 mm",
+                layerHeight: "0.16mm Matte",
+                badge: "Water-Sealed",
+                image: "https://images.unsplash.com/photo-1485955900006-10f4d324d411?auto=format&fit=crop&w=700&q=80",
+                fallback: "https://placehold.co/600x450/18181f/f97316?text=Mars+Planter",
+                description: "Generated from real NASA MOLA elevation telemetry of Olympus Mons, featuring hidden internal drainage channels and snap-on saucer."
+            },
+            {
+                id: 7,
+                name: "MagSafe Articulated Phone Arm",
+                category: "Gadgets",
+                basePrice: 31.00,
+                dimensions: "180 × 75 × 220 mm",
+                layerHeight: "0.16mm Heavy Duty",
+                badge: "Print-in-Place",
+                image: "https://images.unsplash.com/photo-1586953208448-b95a79798f07?auto=format&fit=crop&w=700&q=80",
+                fallback: "https://placehold.co/600x450/18181f/06b6d4?text=Articulated+Stand",
+                description: "Friction-hinged desk stand with integrated MagSafe puck recess and rear braided cable routing channel."
+            },
+            {
+                id: 8,
+                name: "Planetary Gearbox Demo Kit",
+                category: "Custom Parts",
+                basePrice: 36.00,
+                dimensions: "120 × 120 × 45 mm",
+                layerHeight: "0.12mm Tight Tolerance",
+                badge: "0.15mm Clearance",
+                image: "https://images.unsplash.com/photo-1537462715879-360eeb61a0ad?auto=format&fit=crop&w=700&q=80",
+                fallback: "https://placehold.co/600x450/18181f/f97316?text=Planetary+Gearbox",
+                description: "Fully functional 4:1 reduction herringbone planetary gear assembly printed with zero supports and silky-smooth rotational tolerances."
+            }
+        ];
+
+        // Materials & Colors Configuration Options
+        const materialOptions = [
+            { id: 'PLA', name: 'Matte PLA', multiplier: 1.0, tag: 'Standard' },
+            { id: 'Resin', name: '8K Resin', multiplier: 1.35, tag: '+35%' },
+            { id: 'PETG', name: 'Tough PETG', multiplier: 1.2, tag: '+20%' }
+        ];
+
+        const colorOptions = [
+            { name: 'Cyber Cyan', hex: '#06b6d4' },
+            { name: 'Reactor Orange', hex: '#f97316' },
+            { name: 'Obsidian Black', hex: '#18181b' },
+            { name: 'Titanium Silver', hex: '#94a3b8' },
+            { name: 'Arctic White', hex: '#f8fafc' },
+            { name: 'Neon Violet', hex: '#a855f7' }
+        ];
+
+        // --- 2. APPLICATION STATE ---
+        let activeCategory = 'All';
+        let searchQuery = '';
+        let cart = [];
+        let activeModalProduct = null;
+        let selectedMaterial = materialOptions[0];
+        let selectedColor = colorOptions[0];
+
+        // --- 3. DOM ELEMENTS ---
+        const productGrid = document.getElementById('product-grid');
+        const emptyCatalog = document.getElementById('empty-catalog');
+        const searchInput = document.getElementById('search-input');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+
+        // Modal Elements
+        const productModal = document.getElementById('product-modal');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const modalImg = document.getElementById('modal-img');
+        const modalCategory = document.getElementById('modal-category');
+        const modalDimensions = document.getElementById('modal-dimensions');
+        const modalLayerHeight = document.getElementById('modal-layer-height');
+        const modalTitle = document.getElementById('modal-title');
+        const modalDesc = document.getElementById('modal-desc');
+        const modalMaterials = document.getElementById('modal-materials');
+        const modalColors = document.getElementById('modal-colors');
+        const modalSelectedColorName = document.getElementById('modal-selected-color-name');
+        const modalPrice = document.getElementById('modal-price');
+        const modalAddToCartBtn = document.getElementById('modal-add-to-cart');
+
+        // Cart Elements
+        const openCartBtn = document.getElementById('open-cart-btn');
+        const closeCartBtn = document.getElementById('close-cart-btn');
+        const cartBackdrop = document.getElementById('cart-drawer-backdrop');
+        const cartDrawer = document.getElementById('cart-drawer');
+        const cartItemsContainer = document.getElementById('cart-items-container');
+        const cartBadge = document.getElementById('cart-badge');
+        const drawerCount = document.getElementById('drawer-count');
+        const cartSubtotal = document.getElementById('cart-subtotal');
+        const cartTotal = document.getElementById('cart-total');
+        const checkoutBtn = document.getElementById('checkout-btn');
+
+        // --- 4. TOAST NOTIFICATION SYSTEM (No alert()) ---
+        function showToast(message, type = 'cyan') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const accentClass = type === 'orange' 
+                ? 'border-orange-500/50 text-orange-300' 
+                : 'border-cyan-500/50 text-cyan-300';
+            const iconClass = type === 'orange' ? 'ph-sparkle text-orange-400' : 'ph-check-circle text-cyan-400';
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl bg-zinc-900/95 backdrop-blur-md border ${accentClass} shadow-2xl text-sm font-medium transform translate-y-4 opacity-0 transition-all duration-300`;
+            toast.innerHTML = `
+                <i class="ph-bold ${iconClass} text-lg shrink-0"></i>
+                <span class="text-zinc-100">${message}</span>
+            `;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // --- 5. RENDER CATALOG ---
+        function renderCatalog() {
+            const filtered = products.filter(p => {
+                const matchesCategory = activeCategory === 'All' || p.category === activeCategory;
+                const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                                      p.description.toLowerCase().includes(searchQuery.toLowerCase());
+                return matchesCategory && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                productGrid.classList.add('hidden');
+                emptyCatalog.classList.remove('hidden');
+                return;
+            }
+
+            productGrid.classList.remove('hidden');
+            emptyCatalog.classList.add('hidden');
+
+            productGrid.innerHTML = filtered.map(product => `
+                <article class="group rounded-2xl bg-cardDark border border-zinc-800/90 hover:border-cyan-500/50 overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-cyan-500/10">
+                    <div>
+                        <!-- Image Container -->
+                        <div class="relative aspect-[4/3] bg-obsidian overflow-hidden cursor-pointer" onclick="openProductModal(${product.id})">
+                            <img src="${product.image}" 
+                                 onerror="this.src='${product.fallback}'"
+                                 alt="${product.name}" 
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-cardDark via-transparent to-transparent opacity-80"></div>
+                            
+                            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-obsidian/80 backdrop-blur-md border border-zinc-700/80 text-[11px] font-mono text-zinc-300">
+                                ${product.category}
+                            </span>
+                            <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-orange-500/20 backdrop-blur-md border border-orange-500/40 text-[10px] font-mono font-bold text-orange-300">
+                                ${product.badge}
+                            </span>
+                        </div>
+
+                        <!-- Card Content -->
+                        <div class="p-5">
+                            <h3 class="font-bold text-lg text-white group-hover:text-cyan-400 transition-colors cursor-pointer" onclick="openProductModal(${product.id})">
+                                ${product.name}
+                            </h3>
+                            <p class="text-xs text-zinc-400 mt-1.5 line-clamp-2 leading-relaxed">
+                                ${product.description}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Card Footer -->
+                    <div class="px-5 pb-5 pt-2 flex items-center justify-between border-t border-zinc-800/60 mt-2">
+                        <div>
+                            <span class="text-[10px] font-mono uppercase text-zinc-500 block">From</span>
+                            <span class="font-mono font-extrabold text-lg text-white">$${product.basePrice.toFixed(2)}</span>
+                        </div>
+                        <button onclick="openProductModal(${product.id})" 
+                                class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-cyan-500 text-zinc-200 hover:text-obsidian font-semibold text-xs flex items-center gap-1.5 transition-all">
+                            <i class="ph-bold ph-sliders-horizontal"></i>
+                            <span>Customize</span>
+                        </button>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // Filter & Search Listeners
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => {
+                    b.classList.remove('bg-cyan-500', 'text-obsidian', 'shadow-md', 'shadow-cyan-500/20');
+                    b.classList.add('bg-zinc-900', 'text-zinc-300', 'border', 'border-zinc-800');
+                });
+                btn.classList.remove('bg-zinc-900', 'text-zinc-300', 'border', 'border-zinc-800');
+                btn.classList.add('bg-cyan-500', 'text-obsidian', 'shadow-md', 'shadow-cyan-500/20');
+
+                activeCategory = btn.dataset.category;
+                renderCatalog();
+            });
+        });
+
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderCatalog();
+        });
+
+        function resetFilters() {
+            searchQuery = '';
+            searchInput.value = '';
+            activeCategory = 'All';
+            filterBtns[0].click();
+        }
+
+        // --- 6. PRODUCT DETAIL & CONFIGURATOR MODAL ---
+        function openProductModal(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            activeModalProduct = product;
+            selectedMaterial = materialOptions[0];
+            selectedColor = colorOptions[0];
+
+            modalImg.src = product.image;
+            modalImg.onerror = () => { modalImg.src = product.fallback; };
+            modalCategory.textContent = product.category;
+            modalDimensions.textContent = product.dimensions;
+            modalLayerHeight.textContent = product.layerHeight;
+            modalTitle.textContent = product.name;
+            modalDesc.textContent = product.description;
+
+            renderModalOptions();
+            updateModalPrice();
+
+            productModal.classList.remove('hidden');
+            productModal.classList.add('flex');
+        }
+
+        function closeProductModal() {
+            productModal.classList.add('hidden');
+            productModal.classList.remove('flex');
+        }
+
+        function renderModalOptions() {
+            // Render Materials
+            modalMaterials.innerHTML = materialOptions.map(mat => {
+                const isSelected = mat.id === selectedMaterial.id;
+                return `
+                    <button type="button" onclick="selectModalMaterial('${mat.id}')"
+                            class="p-3 rounded-xl border text-left transition-all ${isSelected 
+                                ? 'bg-cyan-500/15 border-cyan-400 text-white' 
+                                : 'bg-obsidian border-zinc-800 text-zinc-400 hover:border-zinc-700'}">
+                        <div class="font-bold text-xs">${mat.name}</div>
+                        <div class="text-[10px] font-mono ${isSelected ? 'text-cyan-400' : 'text-zinc-500'} mt-0.5">${mat.tag}</div>
+                    </button>
+                `;
+            }).join('');
+
+            // Render Colors
+            modalSelectedColorName.textContent = selectedColor.name;
+            modalColors.innerHTML = colorOptions.map(col => {
+                const isSelected = col.name === selectedColor.name;
+                return `
+                    <button type="button" onclick="selectModalColor('${col.name}')" aria-label="${col.name}"
+                            class="w-9 h-9 rounded-full flex items-center justify-center transition-transform ${isSelected ? 'ring-2 ring-offset-2 ring-offset-cardDark ring-cyan-400 scale-110' : 'hover:scale-105 border border-zinc-700'}"
+                            style="background-color: ${col.hex};">
+                        ${isSelected ? `<i class="ph-bold ph-check text-xs ${col.name === 'Arctic White' || col.name === 'Titanium Silver' ? 'text-obsidian' : 'text-white'}"></i>` : ''}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectModalMaterial(matId) {
+            selectedMaterial = materialOptions.find(m => m.id === matId) || materialOptions[0];
+            renderModalOptions();
+            updateModalPrice();
+        }
+
+        function selectModalColor(colorName) {
+            selectedColor = colorOptions.find(c => c.name === colorName) || colorOptions[0];
+            renderModalOptions();
+        }
+
+        function updateModalPrice() {
+            if (!activeModalProduct) return;
+            const finalPrice = activeModalProduct.basePrice * selectedMaterial.multiplier;
+            modalPrice.textContent = `$${finalPrice.toFixed(2)}`;
+        }
+
+        modalAddToCartBtn.addEventListener('click', () => {
+            if (!activeModalProduct) return;
+            const unitPrice = parseFloat((activeModalProduct.basePrice * selectedMaterial.multiplier).toFixed(2));
+            
+            addToCart({
+                key: `${activeModalProduct.id}-${selectedMaterial.id}-${selectedColor.name}`,
+                name: activeModalProduct.name,
+                material: selectedMaterial.name,
+                color: selectedColor.name,
+                colorHex: selectedColor.hex,
+                price: unitPrice,
+                image: activeModalProduct.image
+            });
+
+            closeProductModal();
+        });
+
+        closeModalBtn.addEventListener('click', closeProductModal);
+        productModal.addEventListener('click', (e) => {
+            if (e.target === productModal) closeProductModal();
+        });
+
+        // --- 7. SHOPPING CART DRAWER LOGIC ---
+        function openCart() {
+            cartBackdrop.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                cartDrawer.classList.remove('translate-x-full');
+            });
+        }
+
+        function closeCart() {
+            cartDrawer.classList.add('translate-x-full');
+            setTimeout(() => {
+                cartBackdrop.classList.add('hidden');
+            }, 300);
+        }
+
+        openCartBtn.addEventListener('click', openCart);
+        closeCartBtn.addEventListener('click', closeCart);
+        cartBackdrop.addEventListener('click', (e) => {
+            if (e.target === cartBackdrop) closeCart();
+        });
+
+        function addToCart(item) {
+            const existing = cart.find(c => c.key === item.key);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ ...item, qty: 1 });
+            }
+            updateCartUI();
+            showToast(`Added "${item.name}" (${item.material}) to cart`);
+        }
+
+        function updateItemQty(key, delta) {
+            const idx = cart.findIndex(c => c.key === key);
+            if (idx === -1) return;
+
+            cart[idx].qty += delta;
+            if (cart[idx].qty <= 0) {
+                cart.splice(idx, 1);
+            }
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+            cartBadge.textContent = totalItems;
+            drawerCount.textContent = totalItems;
+            cartSubtotal.textContent = `$${subtotal.toFixed(2)}`;
+            cartTotal.textContent = `$${subtotal.toFixed(2)}`;
+            checkoutBtn.disabled = cart.length === 0;
+
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12">
+                        <div class="w-16 h-16 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-600 mb-4">
+                            <i class="ph-duotone ph-cube text-3xl"></i>
+                        </div>
+                        <p class="font-bold text-white">Your print bed is empty</p>
+                        <p class="text-xs text-zinc-400 mt-1 max-w-xs">Select a model from the catalog or configure a custom STL quote to start printing.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            cartItemsContainer.innerHTML = cart.map(item => `
+                <div class="p-4 rounded-2xl bg-obsidian border border-zinc-800 flex gap-3.5 items-center">
+                    <img src="${item.image}" onerror="this.src='https://placehold.co/120x120/18181f/06b6d4?text=3D'" alt="${item.name}" class="w-16 h-16 rounded-xl object-cover bg-zinc-900 shrink-0">
+                    <div class="flex-1 min-w-0">
+                        <h4 class="font-bold text-sm text-white truncate">${item.name}</h4>
+                        <div class="flex items-center gap-2 mt-1 text-xs text-zinc-400">
+                            <span class="px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-800 font-mono text-[10px] text-cyan-400">${item.material}</span>
+                            <span class="inline-flex items-center gap-1 truncate">
+                                <span class="w-2.5 h-2.5 rounded-full inline-block border border-zinc-600" style="background-color: ${item.colorHex || '#06b6d4'}"></span>
+                                ${item.color}
+                            </span>
+                        </div>
+                        <div class="flex items-center justify-between mt-3">
+                            <span class="font-mono font-bold text-sm text-white">$${(item.price * item.qty).toFixed(2)}</span>
+                            <div class="flex items-center gap-1 bg-zinc-900 rounded-lg p-1 border border-zinc-800">
+                                <button onclick="updateItemQty('${item.key}', -1)" aria-label="Decrease quantity" class="w-6 h-6 rounded hover:bg-zinc-800 text-zinc-300 flex items-center justify-center text-xs">
+                                    <i class="ph-bold ph-minus"></i>
+                                </button>
+                                <span class="w-6 text-center font-mono text-xs font-bold text-white">${item.qty}</span>
+                                <button onclick="updateItemQty('${item.key}', 1)" aria-label="Increase quantity" class="w-6 h-6 rounded hover:bg-zinc-800 text-zinc-300 flex items-center justify-center text-xs">
+                                    <i class="ph-bold ph-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        checkoutBtn.addEventListener('click', () => {
+            if (cart.length === 0) return;
+            const orderId = 'LC-' + Math.floor(100000 + Math.random() * 900000);
+            cart = [];
+            updateCartUI();
+            closeCart();
+            showToast(`Order ${orderId} queued for slicing & production!`, 'orange');
+        });
+
+        // --- 8. CUSTOM 3D PRINT QUOTE ESTIMATOR ---
+        const stlFileInput = document.getElementById('stl-file-input');
+        const fileLabel = document.getElementById('file-label');
+        const customPartName = document.getElementById('custom-part-name');
+        const infillSlider = document.getElementById('infill-slider');
+        const infillVal = document.getElementById('infill-val');
+        const scaleSlider = document.getElementById('scale-slider');
+        const scaleVal = document.getElementById('scale-val');
+        const quoteMaterialInputs = document.querySelectorAll('input[name="quote-material"]');
+        const quoteColorSelect = document.getElementById('quote-color');
+        const quotePriceEl = document.getElementById('quote-price');
+        const quoteTimeEl = document.getElementById('quote-time');
+        const quoteWeightEl = document.getElementById('quote-weight');
+        const quoteSpecSummary = document.getElementById('quote-spec-summary');
+        const customQuoteForm = document.getElementById('custom-quote-form');
+        const sendQuoteOnlyBtn = document.getElementById('send-quote-only-btn');
+
+        let currentQuotePrice = 24.50;
+
+        stlFileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) {
+                const fileName = e.target.files[0].name;
+                fileLabel.textContent = `Loaded: ${fileName}`;
+                fileLabel.classList.add('text-cyan-400');
+                if (!customPartName.value) {
+                    customPartName.value = fileName.replace(/\.[^/.]+$/, "");
+                }
+                showToast(`Mesh "${fileName}" analyzed successfully`);
+            }
+        });
+
+        function recalculateQuote() {
+            const selectedMatInput = document.querySelector('input[name="quote-material"]:checked');
+            const matName = selectedMatInput ? selectedMatInput.value : 'PLA';
+            const matMult = selectedMatInput ? parseFloat(selectedMatInput.dataset.mult) : 1.0;
+            const infill = parseInt(infillSlider.value, 10);
+            const scale = parseInt(scaleSlider.value, 10);
+
+            infillVal.textContent = `${infill}%`;
+            scaleVal.textContent = `${scale}%`;
+
+            // Realistic additive manufacturing cost calculation
+            const baseCost = 16.00;
+            const scaleFactor = Math.pow(scale / 100, 1.85);
+            const infillFactor = 1 + ((infill - 20) / 100) * 0.65;
+            currentQuotePrice = Math.max(12.00, baseCost * matMult * scaleFactor * infillFactor);
+
+            // Estimate weight and print hours
+            const estWeight = Math.round(55 * scaleFactor * infillFactor);
+            const totalMinutes = Math.round(210 * scaleFactor * (1 + (infill / 150)));
+            const hrs = Math.floor(totalMinutes / 60);
+            const mins = totalMinutes % 60;
+
+            quotePriceEl.textContent = `$${currentQuotePrice.toFixed(2)}`;
+            quoteWeightEl.textContent = `${estWeight}g`;
+            quoteTimeEl.textContent = `${hrs}h ${mins}m`;
+            quoteSpecSummary.textContent = `${matName} • ${infill}% Infill • ${scale}% Scale`;
+        }
+
+        infillSlider.addEventListener('input', recalculateQuote);
+        scaleSlider.addEventListener('input', recalculateQuote);
+        quoteMaterialInputs.forEach(radio => radio.addEventListener('change', recalculateQuote));
+
+        customQuoteForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const partTitle = customPartName.value.trim() || 'Custom STL Print';
+            const matName = document.querySelector('input[name="quote-material"]:checked').value;
+            const colorName = quoteColorSelect.value;
+            const infill = infillSlider.value;
+            const scale = scaleSlider.value;
+
+            addToCart({
+                key: `custom-${Date.now()}`,
+                name: `${partTitle} (${scale}% / ${infill}%)`,
+                material: `Custom ${matName}`,
+                color: colorName,
+                colorHex: '#f97316',
+                price: parseFloat(currentQuotePrice.toFixed(2)),
+                image: 'https://placehold.co/200x200/18181f/f97316?text=CUSTOM+STL'
+            });
+
+            openCart();
+        });
+
+        sendQuoteOnlyBtn.addEventListener('click', () => {
+            const email = document.getElementById('quote-email').value.trim();
+            if (!email) {
+                showToast('Please enter your contact email for an engineer review.', 'orange');
+                document.getElementById('quote-email').focus();
+                return;
+            }
+            showToast(`CAD review & official quote ($${currentQuotePrice.toFixed(2)}) sent to ${email}`, 'orange');
+        });
+
+        // Initialize App
+        renderCatalog();
+        updateCartUI();
+        recalculateQuote();
+    </script>
+</body>
+</html>
