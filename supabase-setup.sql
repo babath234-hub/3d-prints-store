@@ -131,7 +131,7 @@ begin
   where id = p_order_id;
 end;
 $;
-grant execute on function public.admin_update_order(uuid,text,text) to authenticated;
+revoke all on function public.admin_update_order(uuid,text,text) from public, anon;\ngrant execute on function public.admin_update_order(uuid,text,text) to authenticated;
 
 drop policy if exists "Owner or admin reads status history" on public.order_status_history;
 create policy "Owner or admin reads status history"
