@@ -50,8 +50,8 @@
 <script>
 /* Add your Supabase project URL and anon/public key here after creating the project.
    NEVER put a service_role key in this public website. */
-const SUPABASE_URL = https://zlbygycqhtyhsvqtiszc.supabase.co
-const SUPABASE_PUBLISHABLE_KEY = sb_publishable_oV_frX_sTOfNSXRoIv0EqA_2No1mSUQ
+const SUPABASE_URL = "https://zlbygycqhtyhsvqtiszc.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_oV_frX_sTOfNSXRoIv0EqA_2No1mSUQ";
 const dbReady = SUPABASE_URL.startsWith("https://") && !SUPABASE_PUBLISHABLE_KEY.includes("YOUR_");
 const db = dbReady ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
 
