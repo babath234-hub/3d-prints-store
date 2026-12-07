@@ -82,7 +82,7 @@ drop policy if exists "Customer updates own profile" on public.profiles;
 create policy "Customer updates own profile"
 on public.profiles for update to authenticated
 using (id = auth.uid())
-with check (id = auth.uid() and role = (select p.role from public.profiles p where p.id = auth.uid()));
+with check (id = auth.uid());
 
 drop policy if exists "Customer creates own order" on public.orders;
 create policy "Customer creates own order"
@@ -97,11 +97,10 @@ using (user_id = auth.uid() or public.is_admin());
 drop policy if exists "Customer requests cancellation" on public.orders;
 create policy "Customer requests cancellation"
 on public.orders for update to authenticated
-using (user_id = auth.uid())
+using (user_id = auth.uid() and status not in ('Delivered','Cancelled'))
 with check (
   user_id = auth.uid()
   and cancellation_status in ('requested','none')
-  and status not in ('Delivered','Cancelled')
 );
 
 drop policy if exists "Admin manages orders" on public.orders;
@@ -109,6 +108,30 @@ create policy "Admin manages orders"
 on public.orders for all to authenticated
 using (public.is_admin())
 with check (public.is_admin());
+
+-- Admin-only function for changing order status or deciding cancellation.
+create or replace function public.admin_update_order(
+  p_order_id uuid,
+  p_status text default null,
+  p_cancellation_status text default null
+)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $
+begin
+  if not public.is_admin() then
+    raise exception 'Admin access required';
+  end if;
+  update public.orders
+  set status = coalesce(p_status, status),
+      cancellation_status = coalesce(p_cancellation_status, cancellation_status),
+      updated_at = now()
+  where id = p_order_id;
+end;
+$;
+grant execute on function public.admin_update_order(uuid,text,text) to authenticated;
 
 drop policy if exists "Owner or admin reads status history" on public.order_status_history;
 create policy "Owner or admin reads status history"
@@ -126,10 +149,16 @@ on public.order_status_history for insert to authenticated
 with check (public.is_admin());
 
 grant usage on schema public to authenticated;
-grant select, update on public.profiles to authenticated;
-grant select, insert, update on public.orders to authenticated;
+grant select on public.profiles to authenticated;
+grant update (apartment_number) on public.profiles to authenticated;
+grant select, insert on public.orders to authenticated;
+grant update (cancellation_status) on public.orders to authenticated;
 grant select, insert on public.order_status_history to authenticated;
 
+-- In Supabase Authentication > Sign In / Providers > Email, disable
+-- "Confirm email" because this simple username-only site uses an internal
+-- placeholder email address and does not collect customer email addresses.
+--
 -- After creating your own account on the website, run this separately
 -- (replace the username with your exact username):
 -- update public.profiles set role = 'admin' where username = 'YOUR_USERNAME';
