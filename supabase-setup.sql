@@ -97,10 +97,17 @@ using (user_id = auth.uid() or public.is_admin());
 drop policy if exists "Customer requests cancellation" on public.orders;
 create policy "Customer requests cancellation"
 on public.orders for update to authenticated
-using (user_id = auth.uid() and status not in ('Delivered','Cancelled'))
+using (
+  user_id = auth.uid()
+  and status not in ('Delivered','Cancelled')
+  and created_at > now() - interval '24 hours'
+  and cancellation_status = 'none'
+)
 with check (
   user_id = auth.uid()
-  and cancellation_status in ('requested','none')
+  and cancellation_status = 'requested'
+  and status not in ('Delivered','Cancelled')
+  and created_at > now() - interval '24 hours'
 );
 
 drop policy if exists "Admin manages orders" on public.orders;
