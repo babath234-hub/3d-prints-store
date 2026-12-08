@@ -20,7 +20,7 @@ begin
   ) then
     alter table public.orders
       add constraint orders_payment_method_check
-      check (payment_method in ('unknown', 'moyasar', 'bank_transfer'));
+      check (payment_method in ('unknown', 'moyasar', 'bank_transfer', 'cash_on_delivery'));
   end if;
 
   if not exists (
