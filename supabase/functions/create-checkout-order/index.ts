@@ -44,9 +44,38 @@ Deno.serve(async (req) => {
     for (const item of body.items) {
       const id = Number(item.id);
       const qty = Number(item.qty);
+      if (!Number.isInteger(qty) || qty < 1 || qty > 20) {
+        return Response.json({ error: "One of the basket item quantities is invalid." }, { status: 400, headers: corsHeaders });
+      }
+
+      if (id === 10) {
+        const chosenColors = item.colors;
+        if (!Array.isArray(chosenColors) || chosenColors.length !== 3 || chosenColors.some((c) => !allowedColors.includes(String(c)))) {
+          return Response.json({ error: "Choose a valid colour for each of the three mystery items." }, { status: 400, headers: corsHeaders });
+        }
+        const picks = [];
+        for (let box = 0; box < qty; box++) {
+          for (let slot = 0; slot < 3; slot++) {
+            const productIds = Object.keys(catalog).map(Number);
+            const randomId = productIds[Math.floor(Math.random() * productIds.length)];
+            const randomProduct = catalog[randomId];
+            picks.push(randomProduct.name + " (" + chosenColors[slot] + ")");
+          }
+        }
+        total += 22 * qty;
+        safeItems.push({
+          id: 10,
+          name: "Mystery Box — " + picks.join(", "),
+          qty,
+          color: chosenColors.join(", "),
+          unit_price: 22
+        });
+        continue;
+      }
+
       const color = String(item.color || "");
       const product = catalog[id];
-      if (!product || !Number.isInteger(qty) || qty < 1 || qty > 20 || !allowedColors.includes(color)) {
+      if (!product || !allowedColors.includes(color)) {
         return Response.json({ error: "One of the basket items is invalid. Please refresh the shop and try again." }, { status: 400, headers: corsHeaders });
       }
       total += product.price * qty;
