@@ -223,13 +223,13 @@ init();
 </script>
 
 <script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","fflate":"https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/index.mjs"}}
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.183.0/build/three.module.js","fflate":"https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/index.mjs"}}
 </script>
 
 <script type="module">
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
-import { OrbitControls } from "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js";
-import { ThreeMFLoader } from "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/3MFLoader.js";
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.183.0/build/three.module.js";
+import { OrbitControls } from "https://cdn.jsdelivr.net/npm/three@0.183.0/examples/jsm/controls/OrbitControls.js";
+import { ThreeMFLoader } from "https://cdn.jsdelivr.net/npm/three@0.183.0/examples/jsm/loaders/3MFLoader.js";
 let scene,camera,renderer,controls,currentModel,animationId;
 const canvas=()=>document.getElementById("modelViewer");
 function setupViewer(){
@@ -257,8 +257,20 @@ window.open3DPreview=(file,name)=>{
  setupViewer();if(currentModel){scene.remove(currentModel);currentModel=null}
  const loader=new ThreeMFLoader();
  loader.load("./models/"+encodeURIComponent(file),group=>{
+  if(!group || !group.isObject3D) throw new Error("The 3MF file did not contain a valid model.");
+  // Some slicer-exported 3MF files include empty or unresolved component objects.
+  // Ignore invalid children so one bad component cannot crash the entire preview.
+  group.traverse(object=>{
+   if(object.isMesh && (!object.geometry || !object.geometry.attributes || !object.geometry.attributes.position)){
+    object.visible=false;
+   }
+  });
+  const validMeshes=[];
+  group.traverse(object=>{if(object.isMesh && object.geometry?.attributes?.position?.count>0)validMeshes.push(object)});
+  if(!validMeshes.length) throw new Error("This 3MF contains no renderable mesh geometry. Re-export it from Bambu Studio as a standard 3MF and try again.");
   currentModel=group;
   const originalBox=new THREE.Box3().setFromObject(group);
+  if(originalBox.isEmpty()) throw new Error("The 3MF model has no usable geometry.");
   const originalSize=originalBox.getSize(new THREE.Vector3());
   const maxDim=Math.max(originalSize.x,originalSize.y,originalSize.z)||1;
   group.scale.setScalar(2.5/maxDim);
