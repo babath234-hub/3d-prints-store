@@ -244,7 +244,7 @@ function setupViewer(){
  scene.add(new THREE.HemisphereLight(0xffffff,0x9b8ab5,2));
  const light=new THREE.DirectionalLight(0xffffff,2.5);light.position.set(4,7,5);scene.add(light);
  controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;
- const grid=new THREE.GridHelper(5,20,0xc8b9df,0xe1d9ee);grid.position.y=-1.15;scene.add(grid);
+ const grid=new THREE.GridHelper(5,20,0xc8b9df,0xe1d9ee);grid.position.y=0;scene.add(grid);
 }
 function frame(){
  if(!renderer)return;
@@ -258,10 +258,21 @@ window.open3DPreview=(file,name)=>{
  const loader=new ThreeMFLoader();
  loader.load("./models/"+encodeURIComponent(file),group=>{
   currentModel=group;
-  const box=new THREE.Box3().setFromObject(group),center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());
-  group.position.sub(center);
-  const maxDim=Math.max(size.x,size.y,size.z)||1;group.scale.setScalar(2.5/maxDim);
-  scene.add(group);camera.position.set(3.2,2.7,3.8);controls.target.set(0,0,0);controls.update();
+  const originalBox=new THREE.Box3().setFromObject(group);
+  const originalSize=originalBox.getSize(new THREE.Vector3());
+  const maxDim=Math.max(originalSize.x,originalSize.y,originalSize.z)||1;
+  group.scale.setScalar(2.5/maxDim);
+  const placedBox=new THREE.Box3().setFromObject(group);
+  const placedCenter=placedBox.getCenter(new THREE.Vector3());
+  group.position.x-=placedCenter.x;
+  group.position.z-=placedCenter.z;
+  group.position.y-=placedBox.min.y;
+  scene.add(group);
+  const finalBox=new THREE.Box3().setFromObject(group);
+  const finalSize=finalBox.getSize(new THREE.Vector3());
+  const targetY=finalSize.y/2;
+  camera.position.set(3.2,Math.max(2.7,targetY+2.2),3.8);
+  controls.target.set(0,targetY,0);controls.update();
   document.getElementById("modelViewerStatus").textContent="Drag the model to rotate it. Scroll or pinch to zoom.";
   frame();
  },undefined,error=>{
@@ -273,7 +284,7 @@ window.close3DPreview=()=>{
  const panel=document.getElementById("modelPreviewPanel");panel.classList.add("hide");panel.classList.remove("flex");
  if(renderer)renderer.setAnimationLoop(null);
 };
-window.reset3DPreview=()=>{if(camera&&controls){camera.position.set(3.2,2.7,3.8);controls.target.set(0,0,0);controls.update()}};
+window.reset3DPreview=()=>{if(camera&&controls){const b=currentModel?new THREE.Box3().setFromObject(currentModel):null;const h=b?b.getSize(new THREE.Vector3()).y:2.5;const y=h/2;camera.position.set(3.2,Math.max(2.7,y+2.2),3.8);controls.target.set(0,y,0);controls.update()}};
 window.addEventListener("resize",()=>{if(!renderer||document.getElementById("modelPreviewPanel").classList.contains("hide"))return;const el=canvas();camera.aspect=el.clientWidth/Math.max(el.clientHeight,1);camera.updateProjectionMatrix();renderer.setSize(el.clientWidth,el.clientHeight,false)});
 </script>
 
