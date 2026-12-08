@@ -60,6 +60,11 @@ create policy "Anyone can read global chat"
 on public.chat_messages for select to anon, authenticated
 using (recipient_id is null);
 
+drop policy if exists "Admins read all chat messages" on public.chat_messages;
+create policy "Admins read all chat messages"
+on public.chat_messages for select to authenticated
+using (public.is_admin());
+
 drop policy if exists "Participants read private messages" on public.chat_messages;
 create policy "Participants read private messages"
 on public.chat_messages for select to authenticated
