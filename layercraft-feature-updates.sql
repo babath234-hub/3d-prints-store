@@ -72,10 +72,9 @@ declare
   target_role text;
   is_valid_reply boolean := false;
 begin
-  select coalesce(r.restricted, false)
-    into sender_is_restricted
-  from public.chat_restrictions r
-  where r.user_id = new.sender_id;
+  select coalesce((
+    select r.restricted from public.chat_restrictions r where r.user_id = new.sender_id
+  ), false) into sender_is_restricted;
 
   if not sender_is_restricted or public.is_admin() then
     return new;
