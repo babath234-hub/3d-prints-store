@@ -35,9 +35,10 @@ begin
   if p.id is null then
     raise exception 'Profile not found';
   end if;
-  display_name := initcap(p.username);
+  display_name := p.username;
   new.sender_username := display_name;
-  new.sender_fake_email := display_name ||
+  new.sender_fake_email := case when p.role = 'admin' then 'Admin' else '' end ||
+    display_name ||
     case when p.role = 'admin' then '.473' else '.333' end ||
     '@LCgmail.sa.com';
   new.body := btrim(new.body);
@@ -101,8 +102,8 @@ stable
 security definer
 set search_path = public
 as $$
-  select p.id, initcap(p.username), p.role,
-    initcap(p.username) ||
+  select p.id, p.username, p.role,
+    (case when p.role = 'admin' then 'Admin' else '' end) || p.username ||
       case when p.role = 'admin' then '.473' else '.333' end ||
       '@LCgmail.sa.com'
   from public.profiles p
