@@ -70,8 +70,8 @@ Deno.serve(async (req) => {
         items: safeItems,
         total,
         status: "New",
-        payment_method: "moyasar",
-        payment_status: "pending",
+        payment_method: "cash_on_delivery",
+        payment_status: "unpaid",
       })
       .select("id,total,items")
       .single();
