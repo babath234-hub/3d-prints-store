@@ -13,6 +13,11 @@ The shop interface is now in `index.html`. Supabase stores accounts and orders. 
 3. Open this repository's `supabase-setup.sql`, copy the entire file, paste it into the SQL editor and run it.
 4. The script enables Row Level Security. Customer accounts can read only their own profile and orders; the admin role can view all orders.
 
+## 3. Add LayerCraft3D chat
+1. Open Supabase **SQL Editor** and choose **New query**.
+2. Open `chat-setup.sql` in this repository, copy the entire file, paste it into the SQL editor, and run it once.
+3. This creates the global chat, private messages, online presence support, and message reporting. Global messages can be read by visitors, but only logged-in users can send messages. Private messages are visible only to their two participants and the admin moderation role.
+
 ## 3. Configure username sign-in
 This first version uses usernames mapped internally to placeholder email addresses; customers do not enter an email address.
 1. Open **Authentication** settings / sign-in providers.
