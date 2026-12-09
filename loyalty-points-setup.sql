@@ -1,4 +1,4 @@
--- LayerCraft3D loyalty points system.
+-- LayerCraft3D Discount Points system.
 -- 10 points = SAR 1 discount. One point per 2 purchased items.
 -- Mystery Boxes count as 3 items. Points are earned only on first delivery.
 alter table public.profiles
