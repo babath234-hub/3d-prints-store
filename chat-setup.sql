@@ -8,9 +8,60 @@ create table if not exists public.chat_messages (
   recipient_id uuid references auth.users(id) on delete cascade,
   sender_username text not null default '',
   sender_fake_email text not null default '',
-  body text not null check (char_length(body) between 1 and 1000),
+  body text not null default '' check (char_length(body) between 0 and 1000),
+  attachment_path text,
+  attachment_name text,
+  attachment_mime text,
+  attachment_size bigint,
   created_at timestamptz not null default now(),
   constraint chat_no_self_dm check (recipient_id is null or recipient_id <> sender_id)
+);
+
+-- Attachment support (safe to run on an existing chat table).
+alter table public.chat_messages add column if not exists attachment_path text;
+alter table public.chat_messages add column if not exists attachment_name text;
+alter table public.chat_messages add column if not exists attachment_mime text;
+alter table public.chat_messages add column if not exists attachment_size bigint;
+alter table public.chat_messages alter column body set default '';
+alter table public.chat_messages drop constraint if exists chat_messages_body_check;
+alter table public.chat_messages add constraint chat_messages_body_check
+  check (char_length(body) between 0 and 1000);
+alter table public.chat_messages drop constraint if exists chat_messages_body_or_attachment_check;
+alter table public.chat_messages add constraint chat_messages_body_or_attachment_check
+  check (char_length(btrim(body)) > 0 or attachment_path is not null);
+
+-- Private bucket for chat attachments. Maximum individual upload: 25 MB.
+insert into storage.buckets (id, name, public, file_size_limit)
+values ('chat-attachments', 'chat-attachments', false, 26214400)
+on conflict (id) do update set public = false, file_size_limit = 26214400;
+
+drop policy if exists "Chat participants upload attachments" on storage.objects;
+create policy "Chat participants upload attachments"
+on storage.objects for insert to authenticated
+with check (
+  bucket_id = 'chat-attachments'
+  and (
+    ((storage.foldername(name))[1] = 'global'
+      and (storage.foldername(name))[2] = auth.uid()::text)
+    or
+    ((storage.foldername(name))[1] = 'private'
+      and auth.uid()::text in ((storage.foldername(name))[2], (storage.foldername(name))[3]))
+  )
+);
+
+drop policy if exists "Chat participants read attachments" on storage.objects;
+create policy "Chat participants read attachments"
+on storage.objects for select to authenticated
+using (
+  bucket_id = 'chat-attachments'
+  and (
+    ((storage.foldername(name))[1] = 'global')
+    or
+    (public.is_admin() and (storage.foldername(name))[1] = 'private')
+    or
+    ((storage.foldername(name))[1] = 'private'
+      and auth.uid()::text in ((storage.foldername(name))[2], (storage.foldername(name))[3]))
+  )
 );
 
 create index if not exists chat_messages_global_created_idx
@@ -41,9 +92,30 @@ begin
     display_name ||
     case when p.role = 'admin' then '.473' else '.333' end ||
     '@LCgmail.sa.com';
-  new.body := btrim(new.body);
-  if char_length(new.body) < 1 or char_length(new.body) > 1000 then
-    raise exception 'Messages must be between 1 and 1000 characters';
+  new.body := btrim(coalesce(new.body, ''));
+  if char_length(new.body) > 1000 then
+    raise exception 'Messages must be 1000 characters or less';
+  end if;
+  if char_length(new.body) = 0 and new.attachment_path is null then
+    raise exception 'Write a message or attach a file';
+  end if;
+  if new.attachment_path is not null then
+    if new.attachment_name is null or new.attachment_mime is null or new.attachment_size is null
+       or new.attachment_size < 1 or new.attachment_size > 26214400 then
+      raise exception 'Invalid attachment details or file is larger than 25 MB';
+    end if;
+    if new.recipient_id is null then
+      if split_part(new.attachment_path, '/', 1) <> 'global'
+         or split_part(new.attachment_path, '/', 2) <> new.sender_id::text then
+        raise exception 'Invalid global attachment path';
+      end if;
+    else
+      if split_part(new.attachment_path, '/', 1) <> 'private'
+         or split_part(new.attachment_path, '/', 2) <> new.sender_id::text
+         or split_part(new.attachment_path, '/', 3) <> new.recipient_id::text then
+        raise exception 'Invalid private attachment path';
+      end if;
+    end if;
   end if;
   return new;
 end;
