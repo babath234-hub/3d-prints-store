@@ -161,37 +161,37 @@ async function renderAdminDesigns(){
  if(r.error){el.textContent=r.error.message;return}
  if(!r.data.length){el.innerHTML='<p class="text-slate-500 font-bold">No custom design requests yet.</p>';return}
  adminDesignRequests=new Map(r.data.map(d=>[d.id,d]));
- el.innerHTML=r.data.map(d=>\`
+ el.innerHTML=r.data.map(d=>`
   <article class="border-2 rounded-2xl p-4 mb-3">
-   <div class="flex flex-wrap justify-between gap-2"><b>\${safeText(d.design_name)} · \${safeText(d.customer_username)}</b><span class="font-black text-violet-700">\${safeText(d.status)}</span></div>
-   <p class="text-sm text-slate-500">\${new Date(d.created_at).toLocaleString()}</p>
+   <div class="flex flex-wrap justify-between gap-2"><b>${safeText(d.design_name)} · ${safeText(d.customer_username)}</b><span class="font-black text-violet-700">${safeText(d.status)}</span></div>
+   <p class="text-sm text-slate-500">${new Date(d.created_at).toLocaleString()}</p>
    <div class="flex flex-wrap gap-2 mt-3">
-    <button class="btn bg-violet-100 text-violet-800" onclick="openAdminDesignDetails('\${safeText(d.id)}')">View full details</button>
-    <select id="design-status-\${safeText(d.id)}" class="border-2 rounded-lg p-2">\${["Pending","Accepted","Declined","Printing","Ready"].map(x=>'<option '+(d.status===x?"selected":"")+'>'+x+'</option>').join("")}</select>
-    <button class="btn bg-violet-600 text-white" onclick="updateDesignStatus('\${safeText(d.id)}')">Save status</button>
+    <button class="btn bg-violet-100 text-violet-800" onclick="openAdminDesignDetails('${safeText(d.id)}')">View full details</button>
+    <select id="design-status-${safeText(d.id)}" class="border-2 rounded-lg p-2">${["Pending","Accepted","Declined","Printing","Ready"].map(x=>'<option '+(d.status===x?"selected":"")+'>'+x+'</option>').join("")}</select>
+    <button class="btn bg-violet-600 text-white" onclick="updateDesignStatus('${safeText(d.id)}')">Save status</button>
    </div>
-  </article>\`).join("");
+  </article>`).join("");
 }
 function openAdminDesignDetails(id){
  if(profile?.role!=="admin")return;
  const d=adminDesignRequests.get(id);if(!d)return;
  const fileName=path=>String(path||"").split("/").pop();
- $("adminDesignDetailsContent").innerHTML=\`
+ $("adminDesignDetailsContent").innerHTML=`
   <div class="space-y-3">
-   <div class="rounded-xl bg-violet-50 p-4"><p class="text-xs font-black text-violet-700">DESIGN NAME</p><h3 class="text-xl font-black">\${safeText(d.design_name||"Not provided")}</h3></div>
+   <div class="rounded-xl bg-violet-50 p-4"><p class="text-xs font-black text-violet-700">DESIGN NAME</p><h3 class="text-xl font-black">${safeText(d.design_name||"Not provided")}</h3></div>
    <div class="grid sm:grid-cols-2 gap-3">
-    <div class="border rounded-xl p-3"><p class="text-xs text-slate-500 font-bold">CUSTOMER</p><b>\${safeText(d.customer_username||"Not available")}</b></div>
-    <div class="border rounded-xl p-3"><p class="text-xs text-slate-500 font-bold">STATUS</p><b>\${safeText(d.status||"Pending")}</b></div>
-    <div class="border rounded-xl p-3"><p class="text-xs text-slate-500 font-bold">SUBMITTED</p><b>\${safeText(new Date(d.created_at).toLocaleString())}</b></div>
-    <div class="border rounded-xl p-3"><p class="text-xs text-slate-500 font-bold">PREFERRED COLOUR</p><b>\${safeText(d.preferred_color||"No preference")}</b></div>
-    <div class="border rounded-xl p-3 sm:col-span-2"><p class="text-xs text-slate-500 font-bold">REQUEST ID</p><span class="text-xs break-all">\${safeText(d.id)}</span></div>
+    <div class="border rounded-xl p-3"><p class="text-xs text-slate-500 font-bold">CUSTOMER</p><b>${safeText(d.customer_username||"Not available")}</b></div>
+    <div class="border rounded-xl p-3"><p class="text-xs text-slate-500 font-bold">STATUS</p><b>${safeText(d.status||"Pending")}</b></div>
+    <div class="border rounded-xl p-3"><p class="text-xs text-slate-500 font-bold">SUBMITTED</p><b>${safeText(new Date(d.created_at).toLocaleString())}</b></div>
+    <div class="border rounded-xl p-3"><p class="text-xs text-slate-500 font-bold">PREFERRED COLOUR</p><b>${safeText(d.preferred_color||"No preference")}</b></div>
+    <div class="border rounded-xl p-3 sm:col-span-2"><p class="text-xs text-slate-500 font-bold">REQUEST ID</p><span class="text-xs break-all">${safeText(d.id)}</span></div>
    </div>
-   <div class="border rounded-xl p-4"><p class="text-xs text-slate-500 font-bold mb-2">FULL DESCRIPTION</p><p class="whitespace-pre-wrap break-words">\${safeText(d.description||"No description provided")}</p></div>
+   <div class="border rounded-xl p-4"><p class="text-xs text-slate-500 font-bold mb-2">FULL DESCRIPTION</p><p class="whitespace-pre-wrap break-words">${safeText(d.description||"No description provided")}</p></div>
    <div class="border rounded-xl p-4"><p class="font-black mb-2">ATTACHED FILES</p>
-    \${d.image_path?\`<div class="flex flex-wrap items-center justify-between gap-2 py-2"><span class="text-sm break-all">🖼️ \${safeText(fileName(d.image_path))}</span><button class="btn bg-sky-100 text-sky-800" onclick="openDesignFile('\${safeText(d.image_path)}')">View picture</button></div>\`:'<p class="text-sm text-slate-500 py-1">No picture attached.</p>'}
-    \${d.model_path?\`<div class="flex flex-wrap items-center justify-between gap-2 py-2"><span class="text-sm break-all">🧊 \${safeText(fileName(d.model_path))}</span><button class="btn bg-sky-100 text-sky-800" onclick="openDesignFile('\${safeText(d.model_path)}')">Open 3D file</button></div>\`:'<p class="text-sm text-slate-500 py-1">No 3D file attached.</p>'}
+    ${d.image_path?`<div class="flex flex-wrap items-center justify-between gap-2 py-2"><span class="text-sm break-all">🖼️ ${safeText(fileName(d.image_path))}</span><button class="btn bg-sky-100 text-sky-800" onclick="openDesignFile('${safeText(d.image_path)}')">View picture</button></div>`:'<p class="text-sm text-slate-500 py-1">No picture attached.</p>'}
+    ${d.model_path?`<div class="flex flex-wrap items-center justify-between gap-2 py-2"><span class="text-sm break-all">🧊 ${safeText(fileName(d.model_path))}</span><button class="btn bg-sky-100 text-sky-800" onclick="openDesignFile('${safeText(d.model_path)}')">Open 3D file</button></div>`:'<p class="text-sm text-slate-500 py-1">No 3D file attached.</p>'}
    </div>
-  </div>\`;
+  </div>`;
  show("adminDesignDetailsPanel");
 }
 async function openDesignFile(path){
