@@ -155,7 +155,6 @@ async function updateStatus(id){const status=$("status-"+id).value;const r=await
 async function decideCancel(id,yes){const r=await db.rpc("admin_update_order",{p_order_id:id,p_status:yes?"Cancelled":null,p_cancellation_status:yes?"approved":"denied"});if(r.error){toast(r.error.message);return}toast(yes?"Cancellation approved.":"Cancellation declined.");renderAdmin()}
 
 let adminDesignRequests = new Map();
-let adminDesignRequests = new Map();
 async function renderAdminDesigns(){
  const el=$("adminDesignContent");
  const r=await db.from("custom_design_requests").select("*").order("created_at",{ascending:false});
