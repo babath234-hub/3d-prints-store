@@ -83,12 +83,15 @@ Deno.serve(async (req) => {
     }
 
     const { data: profile, error: profileError } = await admin
-      .from("profiles").select("username").eq("id", authData.user.id).single();
+      .from("profiles").select("username,loyalty_points").eq("id", authData.user.id).single();
     if (profileError || !profile) return Response.json({ error: "Your customer profile could not be found." }, { status: 400, headers: corsHeaders });
 
     const { error: updateProfileError } = await admin
       .from("profiles").update({ apartment_number: apartment }).eq("id", authData.user.id);
     if (updateProfileError) throw updateProfileError;
+
+    const pointsAvailable = Math.max(0, Number(profile.loyalty_points) || 0);
+    const pointsRedeemed = Math.min(Math.floor(pointsAvailable / 10) * 10, Math.floor(total * 10 + 1e-9));
 
     const { data: order, error: orderError } = await admin
       .from("orders")
@@ -98,12 +101,12 @@ Deno.serve(async (req) => {
         apartment_number: apartment,
         items: safeItems,
         total,
-        points_redeemed: 0,
+        points_redeemed: pointsRedeemed,
         status: "New",
         payment_method: "cash_on_delivery",
         payment_status: "unpaid",
       })
-      .select("id,total,items")
+      .select("id,total,items,discount_amount,points_redeemed")
       .single();
     if (orderError) throw orderError;
 
