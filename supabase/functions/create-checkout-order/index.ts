@@ -83,13 +83,8 @@ Deno.serve(async (req) => {
     }
 
     const { data: profile, error: profileError } = await admin
-      .from("profiles").select("username,loyalty_points").eq("id", authData.user.id).single();
+      .from("profiles").select("username").eq("id", authData.user.id).single();
     if (profileError || !profile) return Response.json({ error: "Your customer profile could not be found." }, { status: 400, headers: corsHeaders });
-
-    const pointsToRedeem = Number(body.points_to_redeem || 0);
-    if (!Number.isInteger(pointsToRedeem) || pointsToRedeem < 0 || pointsToRedeem % 10 !== 0) return Response.json({ error: "Points must be redeemed in multiples of 10." }, { status: 400, headers: corsHeaders });
-    if (pointsToRedeem > Number(profile.loyalty_points || 0)) return Response.json({ error: "You do not have enough loyalty points." }, { status: 400, headers: corsHeaders });
-    if (pointsToRedeem / 10 > total) return Response.json({ error: "You cannot redeem more points than the order total allows." }, { status: 400, headers: corsHeaders });
 
     const { error: updateProfileError } = await admin
       .from("profiles").update({ apartment_number: apartment }).eq("id", authData.user.id);
@@ -103,7 +98,7 @@ Deno.serve(async (req) => {
         apartment_number: apartment,
         items: safeItems,
         total,
-        points_redeemed: pointsToRedeem,
+        points_redeemed: 0,
         status: "New",
         payment_method: "cash_on_delivery",
         payment_status: "unpaid",
