@@ -7,9 +7,10 @@ jobs:
   deploy_live:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_D_PRINTS_STORE }}
           channelId: live
           projectId: d-prints-store
+          entryPoint: .
