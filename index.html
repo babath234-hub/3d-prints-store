@@ -75,6 +75,7 @@ const products = [
  {id:7,name:"Mini Desk Gadget",category:"Gadgets",emoji:"⚙️",desc:"A fun moving model for your desk.",price:12,model:"Mini_Spiral_Cone_Fidget_1_Colour.3mf"},
  {id:8,name:"Bendy Octopus",category:"Animals",emoji:"🐙",desc:"A cheerful octopus with wiggly arms.",price:14,model:"Bendy_Octopus.3mf"},
  {id:9,name:"Heart Keychain",category:"Keychains",emoji:"💜",desc:"A little heart for your keys or backpack.",price:6,model:"Heart_Keychain.3mf"},
+ {id:11,name:"Hexagon Fidget",category:"Fidgets",emoji:"⬡",desc:"A satisfying hexagon-shaped fidget to keep your hands busy.",price:6,model:"Hexagon_Fidget.stl"},
  {id:10,name:"Mystery Box",category:"Surprise",emoji:"🎁",desc:"Three random items from the shop! Choose a colour for each item. Duplicates are possible.",price:22}
 ];
 const colors=["Red","Blue","Black","White"];
@@ -432,6 +433,7 @@ init();
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.183.0/build/three.module.js";
 import { OrbitControls } from "https://cdn.jsdelivr.net/npm/three@0.183.0/examples/jsm/controls/OrbitControls.js";
 import { ThreeMFLoader } from "https://cdn.jsdelivr.net/npm/three@0.183.0/examples/jsm/loaders/3MFLoader.js";
+import { STLLoader } from "https://cdn.jsdelivr.net/npm/three@0.183.0/examples/jsm/loaders/STLLoader.js";
 let scene,camera,renderer,controls,currentModel,animationId;
 const canvas=()=>document.getElementById("modelViewer");
 function setupViewer(){
@@ -457,8 +459,7 @@ window.open3DPreview=(file,name)=>{
  document.getElementById("modelViewerStatus").textContent="Loading 3D model…";
  document.getElementById("modelPreviewPanel").classList.remove("hide");document.getElementById("modelPreviewPanel").classList.add("flex");
  setupViewer();if(currentModel){scene.remove(currentModel);currentModel=null}
- const loader=new ThreeMFLoader();
- loader.load("./models/"+encodeURIComponent(file),group=>{
+ const onLoaded=group=>{
   if(!group || !group.isObject3D) throw new Error("The 3MF file did not contain a valid model.");
   // Some slicer-exported 3MF files include empty or unresolved component objects.
   // Ignore invalid children so one bad component cannot crash the entire preview.
@@ -489,10 +490,23 @@ window.open3DPreview=(file,name)=>{
   controls.target.set(0,targetY,0);controls.update();
   document.getElementById("modelViewerStatus").textContent="Drag the model to rotate it. Scroll or pinch to zoom.";
   frame();
- },undefined,error=>{
-  console.error("3MF preview failed:",error);
-  document.getElementById("modelViewerStatus").textContent="Preview error: "+(error?.message||String(error)||"Unable to read this 3MF file.");
- });
+ };
+ const onError=error=>{
+  console.error("3D preview failed:",error);
+  document.getElementById("modelViewerStatus").textContent="Preview error: "+(error?.message||String(error)||"Unable to read this 3D file.");
+ };
+ const modelUrl="./models/"+encodeURIComponent(file);
+ if(file.toLowerCase().endsWith(".stl")){
+  new STLLoader().load(modelUrl,geometry=>{
+   geometry.computeVertexNormals();
+   const material=new THREE.MeshStandardMaterial({color:0x8b5cf6,metalness:0.05,roughness:0.65});
+   const group=new THREE.Group();
+   group.add(new THREE.Mesh(geometry,material));
+   onLoaded(group);
+  },undefined,onError);
+ }else{
+  new ThreeMFLoader().load(modelUrl,onLoaded,undefined,onError);
+ };
 };
 window.close3DPreview=()=>{
  const panel=document.getElementById("modelPreviewPanel");panel.classList.add("hide");panel.classList.remove("flex");
